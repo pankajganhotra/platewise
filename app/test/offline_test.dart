@@ -12,6 +12,7 @@ void main() {
   testWidgets('offline: photo says it needs a connection, manual add still saves', (t) async {
     final db = FakeFirebaseFirestore();
     final reader = FakeReader(error: const SocketException('no network'));
+    await db.doc('users/u1').set({'aiConsentAt': 1}); // consent was given earlier
     await t.pumpWidget(ProviderScope(overrides: overrides(db, reader), child: const MaterialApp(home: LogScreen())));
     await t.tap(find.text('Take photo'));
     await settleReal(t);
