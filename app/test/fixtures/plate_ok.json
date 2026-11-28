@@ -1,0 +1,6 @@
+{"items":[
+ {"name":"roti","portion_text":"2 pieces","grams":80,"kcal":240,"protein_g":8,"carbs_g":44,"fat_g":4,"confidence":0.92},
+ {"name":"dal tadka","portion_text":"1 bowl","grams":180,"kcal":210,"protein_g":10,"carbs_g":26,"fat_g":7,"confidence":0.85},
+ {"name":"aloo gobi","portion_text":"1/2 bowl","grams":100,"kcal":120,"protein_g":3,"carbs_g":14,"fat_g":6,"confidence":0.4},
+ {"name":"Cooking oil/ghee","portion_text":"1 tbsp","grams":14,"kcal":120,"protein_g":0,"carbs_g":0,"fat_g":14,"confidence":0.6}
+],"meal_guess":"lunch"}
