@@ -1,0 +1,29 @@
+# Signed AAB on every v* tag (or manual run), via apps-infra's reusable pipeline.
+# Upload to Play turns on with: gh variable set PLAY_UPLOAD --body true --repo pankajganhotra/platewise
+# (needs the Play app created + PLAY_SERVICE_ACCOUNT_JSON and INFRA_REPO_TOKEN secrets).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      track:
+        type: choice
+        options: [internal, alpha, beta, production]
+        default: internal
+      notes:
+        type: string
+        default: ""
+
+jobs:
+  android:
+    uses: pankajganhotra/apps-infra/.github/workflows/android-release.yml@main
+    with:
+      package-name: in.co.thevibecoder.platewise
+      framework: flutter
+      working-directory: app
+      track: ${{ inputs.track || 'internal' }}
+      release-notes: ${{ inputs.notes || github.ref_name }}
+      upload: ${{ vars.PLAY_UPLOAD == 'true' }}
+    secrets: inherit
