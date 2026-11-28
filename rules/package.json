@@ -1,0 +1,11 @@
+{
+  "name": "platewise-rules-test",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "vitest run" },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.10.0",
+    "vitest": "^3.2.7"
+  }
+}

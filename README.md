@@ -5,3 +5,9 @@ Calorie and diet tracker that understands Indian food. Spec and plan: `pankajgan
 ```sh
 cd app && flutter test
 ```
+
+## Firestore rules
+
+```sh
+PATH=$HOME/sdk/jdk/bin:$PATH firebase emulators:exec --project demo-platewise --only firestore "npm --prefix rules test"
+```
