@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "643509056316",
+    "project_id": "tvc-platewise",
+    "storage_bucket": "tvc-platewise.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:643509056316:android:1a92792fb054b544592439",
+        "android_client_info": {
+          "package_name": "in.co.thevibecoder.platewise"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDoNjIQ2TCMzW0ikdRQOKpoqbyZduJpRfE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

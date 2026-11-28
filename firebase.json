@@ -1,4 +1,12 @@
 {
-  "firestore": { "rules": "firestore.rules" },
-  "emulators": { "firestore": { "port": 8085 }, "singleProjectMode": true }
+  "firestore": {
+    "rules": "firestore.rules",
+    "location": "asia-south1"
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8085
+    },
+    "singleProjectMode": true
+  }
 }
