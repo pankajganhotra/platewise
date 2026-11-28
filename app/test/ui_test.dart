@@ -112,7 +112,7 @@ void main() {
     });
 
     testWidgets('recents re-add makes no reader call', (t) async {
-      await repo.addEntry('u1', MealEntry(id: '', date: '2026-11-30', meal: 'lunch', source: 'photo', items: [item('rajma chawal', 450)], createdAtMs: 1));
+      repo.addEntry('u1', MealEntry(id: '', date: '2026-11-30', meal: 'lunch', source: 'photo', items: [item('rajma chawal', 450)], createdAtMs: 1));
       final reader = FakeReader(items: [item('roti', 240)]);
       await open(t, reader, tab: 'Log');
       await t.ensureVisible(find.text('Add again').first);
@@ -154,7 +154,7 @@ void main() {
 
   testWidgets('Today: over target shows "120 kcal over" in neutral ink', (t) async {
     final target = (await db.doc('users/u1').get()).data()!['targets']['kcal'] as int;
-    await repo.addEntry('u1', MealEntry(id: '', date: '2026-12-01', meal: 'lunch', source: 'manual', items: [item('thali', target + 120)], createdAtMs: 1));
+    repo.addEntry('u1', MealEntry(id: '', date: '2026-12-01', meal: 'lunch', source: 'manual', items: [item('thali', target + 120)], createdAtMs: 1));
     await open(t, FakeReader());
     final over = find.text('120 kcal over');
     expect(over, findsOneWidget);
@@ -169,12 +169,22 @@ void main() {
       expect(find.textContaining('Need more weigh-ins'), findsOneWidget);
     });
 
+    testWidgets('under 18: no goal dates, a note instead', (t) async {
+      await t.runAsync(() => repo.saveProfile('u1', Profile.fromMap(prof().toMap())..birthYear = 2012));
+      for (var i = 0; i <= 20; i++) {
+        await db.doc('users/u1/weights/${d(i)}').set({'grams': (80000 - 500 * i / 7).round()});
+      }
+      await open(t, FakeReader(), today: d(20), tab: 'Progress');
+      expect(find.textContaining('goal by'), findsNothing);
+      expect(find.textContaining('under 18'), findsOneWidget);
+    });
+
     testWidgets('diverging projections show the portions note', (t) async {
       for (var i = 0; i <= 20; i++) {
         await db.doc('users/u1/weights/${d(i)}').set({'grams': (80000 - 500 * i / 7).round()});
       }
       for (var i = 7; i <= 20; i++) {
-        await repo.addEntry('u1', MealEntry(id: '', date: d(i), meal: 'lunch', source: 'manual', items: [item('food', 1611)], createdAtMs: i));
+        repo.addEntry('u1', MealEntry(id: '', date: d(i), meal: 'lunch', source: 'manual', items: [item('food', 1611)], createdAtMs: i));
       }
       await open(t, FakeReader(), today: d(20), tab: 'Progress');
       expect(find.textContaining('portions may be underestimated'), findsOneWidget);
@@ -200,7 +210,7 @@ void main() {
     });
 
     testWidgets('delete account needs DELETE typed, then deletes and signs out', (t) async {
-      await repo.addEntry('u1', MealEntry(id: '', date: '2026-12-01', meal: 'lunch', source: 'manual', items: [item('dal', 210)], createdAtMs: 1));
+      repo.addEntry('u1', MealEntry(id: '', date: '2026-12-01', meal: 'lunch', source: 'manual', items: [item('dal', 210)], createdAtMs: 1));
       await open(t, FakeReader(), tab: 'Settings');
       await t.ensureVisible(find.text('Delete account'));
       await t.tap(find.text('Delete account'));

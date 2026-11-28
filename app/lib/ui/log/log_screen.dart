@@ -104,6 +104,10 @@ class _LogScreenState extends ConsumerState<LogScreen> {
       setState(() => _message = kOffline);
     } on TimeoutException {
       setState(() => _message = kOffline);
+    } catch (e) {
+      // firebase_ai wraps network failures (http ClientException around a SocketException).
+      final offline = RegExp('SocketException|ClientException|Failed host lookup|Network', caseSensitive: false).hasMatch('$e');
+      setState(() => _message = offline ? kOffline : kUnreadable);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -124,7 +128,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
 
   Future<void> _add(List<FoodItem> items, String source, {String? meal}) async {
     final now = _now;
-    await ref.read(repoProvider).addEntry(
+    ref.read(repoProvider).addEntry(
           _uid,
           MealEntry(
               id: '', date: ymd(now), meal: meal ?? mealForTime(now), source: source, items: items, createdAtMs: now.millisecondsSinceEpoch),

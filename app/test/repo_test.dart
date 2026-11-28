@@ -21,15 +21,20 @@ void main() {
   });
 
   test('entry lands under users/{uid}/entries with its date', () async {
-    final id = await repo.addEntry('u1', entry('2026-12-01', 210));
+    final id = repo.addEntry('u1', entry('2026-12-01', 210));
     final doc = await db.doc('users/u1/entries/$id').get();
     expect(doc.data()!['date'], '2026-12-01');
     expect((await repo.day('u1', '2026-12-01').first).single.totals.kcal, 210);
     expect(await repo.day('u1', '2026-12-02').first, isEmpty);
   });
 
+  test('addEntry hands back the id without waiting for the server', () async {
+    final String id = repo.addEntry('u1', entry('2026-12-01', 210));
+    expect(id, isNotEmpty);
+  });
+
   test('update and delete an entry', () async {
-    final id = await repo.addEntry('u1', entry('2026-12-01', 210));
+    final id = repo.addEntry('u1', entry('2026-12-01', 210));
     final e = (await repo.day('u1', '2026-12-01').first).single;
     e.items.first.kcal = 300;
     await repo.updateEntry('u1', e);
@@ -39,25 +44,25 @@ void main() {
   });
 
   test('kcalByDay sums each day in range', () async {
-    await repo.addEntry('u1', entry('2026-12-01', 200));
-    await repo.addEntry('u1', entry('2026-12-01', 300));
-    await repo.addEntry('u1', entry('2026-12-02', 400));
-    await repo.addEntry('u1', entry('2026-12-05', 999));
+    repo.addEntry('u1', entry('2026-12-01', 200));
+    repo.addEntry('u1', entry('2026-12-01', 300));
+    repo.addEntry('u1', entry('2026-12-02', 400));
+    repo.addEntry('u1', entry('2026-12-05', 999));
     expect(await repo.kcalByDay('u1', '2026-12-01', '2026-12-04').first, {'2026-12-01': 500, '2026-12-02': 400});
   });
 
   test('range returns entries between two dates, inclusive', () async {
-    await repo.addEntry('u1', entry('2026-11-30', 100));
-    await repo.addEntry('u1', entry('2026-12-01', 200));
-    await repo.addEntry('u1', entry('2026-12-03', 300));
-    await repo.addEntry('u1', entry('2026-12-04', 400));
+    repo.addEntry('u1', entry('2026-11-30', 100));
+    repo.addEntry('u1', entry('2026-12-01', 200));
+    repo.addEntry('u1', entry('2026-12-03', 300));
+    repo.addEntry('u1', entry('2026-12-04', 400));
     final r = await repo.range('u1', '2026-12-01', '2026-12-03').first;
     expect(r.map((e) => e.totals.kcal).toList()..sort(), [200, 300]);
   });
 
   test('recents newest first, limited', () async {
     for (var i = 0; i < 20; i++) {
-      await repo.addEntry('u1', entry('2026-12-01', 100 + i, at: i));
+      repo.addEntry('u1', entry('2026-12-01', 100 + i, at: i));
     }
     final r = await repo.recents('u1').first;
     expect(r, hasLength(15));
@@ -116,7 +121,7 @@ void main() {
 
   test('deleteAccount leaves nothing under users/{uid}', () async {
     await repo.saveProfile('u1', prof());
-    await repo.addEntry('u1', entry('2026-12-01', 210));
+    repo.addEntry('u1', entry('2026-12-01', 210));
     await repo.setWeight('u1', '2026-12-01', 80000);
     await repo.toggleFavourite('u1', entry('2026-12-01', 210)..id = 'f1');
     await repo.saveProfile('u2', prof());

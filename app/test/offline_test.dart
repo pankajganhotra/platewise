@@ -31,4 +31,18 @@ void main() {
     expect(docs.single['meal'], 'lunch');
     expect(docs.single['totals']['kcal'], 90);
   });
+
+  testWidgets('a wrapped network error reads as offline; anything else says it could not read', (t) async {
+    for (final (err, msg) in [
+      (Exception('ClientException with SocketException: Failed host lookup'), 'Photo logging needs a connection'),
+      (StateError('boom'), "Couldn't read that"),
+    ]) {
+      final db = FakeFirebaseFirestore();
+      await db.doc('users/u1').set({'aiConsentAt': 1});
+      await t.pumpWidget(ProviderScope(overrides: overrides(db, FakeReader(error: err)), child: const MaterialApp(home: LogScreen())));
+      await t.tap(find.text('Take photo'));
+      await settleReal(t);
+      expect(find.textContaining(msg), findsOneWidget, reason: '$err');
+    }
+  });
 }

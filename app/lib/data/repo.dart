@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../domain/body.dart';
@@ -37,10 +39,12 @@ class PlateWiseRepo {
   Stream<List<MealEntry>> day(String uid, String date) =>
       _entries(uid).where('date', isEqualTo: date).orderBy('createdAt').snapshots().map(_list);
 
-  Future<String> addEntry(String uid, MealEntry e) async {
+  /// Returns at once: the write lands in the offline cache now and syncs when there is a connection.
+  /// (Awaiting set() would wait for the server, so Save would hang offline and invite a duplicate tap.)
+  String addEntry(String uid, MealEntry e) {
     final ref = _entries(uid).doc();
-    await ref.set(e.toMap());
     e.id = ref.id;
+    unawaited(ref.set(e.toMap()));
     return ref.id;
   }
 

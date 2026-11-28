@@ -68,7 +68,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final keys = weights.keys.toList()..sort();
     final current = keys.isEmpty ? profile?.weightG : weights[keys.last];
     Projection? scale, log;
-    if (profile != null && current != null) {
+    final minor = profile != null && now.year - profile.birthYear < 18;
+    if (profile != null && current != null && !minor) {
       scale = scaleGoalDate(weights, profile.goalWeightG, today);
       final p = Profile.fromMap(profile.toMap())..weightG = current;
       log = logGoalDate(tdee: tdee(p, now.year), kcalByDay: kcal, weightG: current, goalWeightG: profile.goalWeightG, today: today);
@@ -108,6 +109,9 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             )),
           ),
         const SizedBox(height: 12),
+        if (minor)
+          const Text("You're under 18, so PlateWise doesn't project goal dates. "
+              'Talk to a doctor before changing how you eat.'),
         if (scale != null) Text(_scaleText(scale)),
         if (log != null) Text(_logText(log)),
         if (scale is OnCourse && log is OnCourse && diverges(scale, log))
