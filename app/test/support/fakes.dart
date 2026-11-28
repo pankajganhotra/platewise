@@ -40,6 +40,7 @@ List<Override> overrides(FakeFirebaseFirestore db, MealReader reader, {String to
 Future<void> settleReal(WidgetTester t) async {
   for (var i = 0; i < 5; i++) {
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await t.pump();
+    // Advance the fake clock too, so sheets, dialogs and route transitions finish animating.
+    await t.pump(const Duration(milliseconds: 100));
   }
 }

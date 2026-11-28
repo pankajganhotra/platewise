@@ -48,6 +48,13 @@ class PlateWiseRepo {
 
   Future<void> deleteEntry(String uid, String id) => _entries(uid).doc(id).delete();
 
+  /// Entries dated [from]..[to], both inclusive.
+  Stream<List<MealEntry>> range(String uid, String from, String to) => _entries(uid)
+      .where('date', isGreaterThanOrEqualTo: from)
+      .where('date', isLessThanOrEqualTo: to)
+      .snapshots()
+      .map(_list);
+
   /// Calories per local date, both ends inclusive.
   Stream<Map<String, int>> kcalByDay(String uid, String from, String to) => _entries(uid)
       .where('date', isGreaterThanOrEqualTo: from)
@@ -95,7 +102,9 @@ class PlateWiseRepo {
         final d = snap.data() ?? {};
         final used = d['aiDay'] == today ? (d['aiCount'] as num? ?? 0).toInt() : 0;
         if (used >= kAiCallsPerDay) return false;
-        tx.set(_user(uid), {'aiDay': today, 'aiCount': used + 1}, SetOptions(merge: true));
+        final quota = {'aiDay': today, 'aiCount': used + 1};
+        // update() never touches other fields; set() is only for a user doc that doesn't exist yet.
+        snap.exists ? tx.update(_user(uid), quota) : tx.set(_user(uid), quota);
         return true;
       });
 

@@ -46,6 +46,15 @@ void main() {
     expect(await repo.kcalByDay('u1', '2026-12-01', '2026-12-04').first, {'2026-12-01': 500, '2026-12-02': 400});
   });
 
+  test('range returns entries between two dates, inclusive', () async {
+    await repo.addEntry('u1', entry('2026-11-30', 100));
+    await repo.addEntry('u1', entry('2026-12-01', 200));
+    await repo.addEntry('u1', entry('2026-12-03', 300));
+    await repo.addEntry('u1', entry('2026-12-04', 400));
+    final r = await repo.range('u1', '2026-12-01', '2026-12-03').first;
+    expect(r.map((e) => e.totals.kcal).toList()..sort(), [200, 300]);
+  });
+
   test('recents newest first, limited', () async {
     for (var i = 0; i < 20; i++) {
       await repo.addEntry('u1', entry('2026-12-01', 100 + i, at: i));
@@ -61,6 +70,17 @@ void main() {
     }
     expect(await repo.takeAiCall('u1', '2026-12-01'), isFalse);
     expect(await repo.takeAiCall('u1', '2026-12-02'), isTrue);
+  });
+
+  test('takeAiCall keeps the rest of the user doc', () async {
+    await repo.saveProfile('u1', prof());
+    await repo.setAiConsent('u1');
+    expect(await repo.takeAiCall('u1', '2026-12-01'), isTrue);
+    final doc = (await db.doc('users/u1').get()).data()!;
+    expect(doc['profile'], isNotNull);
+    expect(doc['targets'], isNotNull);
+    expect(doc['aiConsentAt'], isNotNull);
+    expect(doc['aiCount'], 1);
   });
 
   test('saveProfile writes targets equal to planTargets', () async {

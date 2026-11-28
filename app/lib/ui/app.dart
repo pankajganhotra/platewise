@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers.dart';
-import 'log/log_screen.dart';
+import 'home.dart';
 import 'onboarding/onboarding_screen.dart';
 
 class PlateWiseApp extends StatelessWidget {
@@ -35,7 +35,7 @@ class _Gate extends ConsumerWidget {
         onDone: (p) => ref.read(repoProvider).saveProfile(user.value!.uid, p),
       );
     }
-    return const LogScreen();
+    return const HomeScreen();
   }
 }
 

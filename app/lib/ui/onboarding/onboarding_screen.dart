@@ -18,7 +18,10 @@ String _ymd(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 
 /// Sex, age, height, weight, goal and pace in; BMI, daily target and goal date out.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key, required this.today, required this.onDone});
+  const OnboardingScreen({super.key, required this.today, required this.onDone, this.initial});
+
+  /// Prefills the form when editing an existing profile.
+  final Profile? initial;
 
   /// Local date as yyyy-mm-dd.
   final String today;
@@ -42,6 +45,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   String? _targetDate;
   String? _error;
   Profile? _result;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.initial;
+    if (p == null) return;
+    String kg(int g) => (g / 1000).toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
+    _birthYear.text = '${p.birthYear}';
+    _heightCm.text = '${p.heightCm}';
+    _weight.text = kg(p.weightG);
+    _goal.text = kg(p.goalWeightG);
+    _sex = p.sex;
+    _activity = p.activity;
+    _rate = const [250, 500, 750].contains(p.ratePerWeekG) ? p.ratePerWeekG : 500;
+    _targetDate = p.targetDate;
+  }
 
   @override
   void dispose() {
@@ -148,20 +167,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 _num('goal', _goal, 'Goal weight, $w'),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<Activity>(
+                  isExpanded: true,
                   initialValue: _activity,
                   decoration: const InputDecoration(labelText: 'Activity'),
                   items: [
-                    for (final a in Activity.values) DropdownMenuItem(value: a, child: Text(_activityLabel[a]!)),
+                    for (final a in Activity.values)
+                      DropdownMenuItem(value: a, child: Text(_activityLabel[a]!, overflow: TextOverflow.ellipsis)),
                   ],
                   onChanged: (a) => setState(() => _activity = a!),
                 ),
                 const SizedBox(height: 12),
-                Text('Pace', style: Theme.of(context).textTheme.labelLarge),
+                Text('Pace per week', style: Theme.of(context).textTheme.labelLarge),
                 SegmentedButton<int>(
                   segments: const [
-                    ButtonSegment(value: 250, label: Text('0.25 kg/wk')),
-                    ButtonSegment(value: 500, label: Text('0.5 kg/wk')),
-                    ButtonSegment(value: 750, label: Text('0.75 kg/wk')),
+                    ButtonSegment(value: 250, label: Text('0.25 kg')),
+                    ButtonSegment(value: 500, label: Text('0.5 kg')),
+                    ButtonSegment(value: 750, label: Text('0.75 kg')),
                   ],
                   selected: {_rate},
                   onSelectionChanged: (s) => setState(() {
