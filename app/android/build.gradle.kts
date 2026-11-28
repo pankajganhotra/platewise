@@ -17,6 +17,8 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
+    // Android lint crashes analysing plugin Java sources ("bug in lint", same as Lifafa); Dart is checked by flutter analyze.
+    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }
 }
 
 tasks.register<Delete>("clean") {
