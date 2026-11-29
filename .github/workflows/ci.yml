@@ -1,4 +1,4 @@
-# Analyze + test on every PR and push to main, via apps-infra's reusable workflow.
+# Analyze + test on every PR and push to main, via tvc-core's reusable workflow.
 name: CI
 
 on:
@@ -8,6 +8,6 @@ on:
 
 jobs:
   flutter:
-    uses: pankajganhotra/apps-infra/.github/workflows/flutter-ci.yml@main
+    uses: pankajganhotra/tvc-core/.github/workflows/flutter-ci.yml@main
     with:
       working-directory: app
