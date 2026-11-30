@@ -48,7 +48,7 @@ dependencies:
   tvc_core:
     git:
       url: https://github.com/pankajganhotra/tvc-core.git
-      ref: v0.1.1
+      ref: v0.2.1
       path: packages/tvc_core
 
 dev_dependencies:
@@ -61,6 +61,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  shared_preferences: ^2.5.0
+  flutter_native_splash: ^2.4.7
   fake_cloud_firestore: ^4.5.0
 
 # For information on the generic Dart part of this file, see the
@@ -104,3 +106,12 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Native splash: app mark on the brand colour; ends on the first Flutter frame (no artificial delay).
+flutter_native_splash:
+  color: "#248759"
+  image: assets/splash/logo.png
+  android_12:
+    color: "#248759"
+    image: assets/splash/logo.png
+  fullscreen: false
