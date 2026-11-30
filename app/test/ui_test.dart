@@ -159,10 +159,11 @@ void main() {
     final target = (await db.doc('users/u1').get()).data()!['targets']['kcal'] as int;
     repo.addEntry('u1', MealEntry(id: '', date: '2026-12-01', meal: 'lunch', source: 'manual', items: [item('thali', target + 120)], createdAtMs: 1));
     await open(t, FakeReader());
-    final over = find.text('120 kcal over');
-    expect(over, findsOneWidget);
-    final ctx = t.element(over);
-    expect(t.widget<Text>(over).style?.color, isNot(Theme.of(ctx).colorScheme.error));
+    expect(find.bySemanticsLabel(RegExp('120 kcal over')), findsOneWidget);
+    final label = find.text('kcal over');
+    expect(label, findsOneWidget);
+    final ctx = t.element(label);
+    expect(t.widget<Text>(label).style?.color, isNot(Theme.of(ctx).colorScheme.error));
   });
 
   group('Progress', () {
