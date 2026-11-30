@@ -8,6 +8,7 @@ import 'package:platewise/data/repo.dart';
 import 'package:platewise/domain/body.dart';
 import 'package:platewise/domain/food.dart';
 import 'package:platewise/providers.dart';
+import 'package:tvc_core/tvc_core.dart';
 import 'package:platewise/ui/home.dart';
 
 import 'support/fakes.dart';
