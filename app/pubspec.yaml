@@ -48,7 +48,7 @@ dependencies:
   tvc_core:
     git:
       url: https://github.com/pankajganhotra/tvc-core.git
-      ref: tvca-48-native-google
+      ref: v0.1.1
       path: packages/tvc_core
 
 dev_dependencies:

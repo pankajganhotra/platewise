@@ -710,8 +710,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/tvc_core"
-      ref: tvca-48-native-google
-      resolved-ref: "30204238420c5ab72b9a6f06e1bd89f66d37bbaa"
+      ref: "v0.1.1"
+      resolved-ref: "1843ed241878db9db3a3d44e4fed04e94702ae99"
       url: "https://github.com/pankajganhotra/tvc-core.git"
     source: git
     version: "0.1.1"
