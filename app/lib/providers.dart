@@ -6,8 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
-export 'package:tvc_core/tvc_core.dart' show AuthActions, FirebaseAuthActions, authActionsProvider;
-
 import 'ai/meal_reader.dart';
 import 'data/repo.dart';
 import 'domain/body.dart';
@@ -63,4 +61,3 @@ final rangeProvider = StreamProvider.family<List<MealEntry>, (String, String)>((
   final uid = ref.watch(uidProvider);
   return uid == null ? Stream.value(const []) : ref.watch(repoProvider).range(uid, r.$1, r.$2);
 });
-

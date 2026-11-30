@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tvc_core/tvc_core.dart';
 
 import '../providers.dart';
 import 'home.dart';
@@ -11,8 +12,8 @@ class PlateWiseApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'PlateWise',
-        theme: ThemeData(colorSchemeSeed: const Color(0xFF2E7D5B)),
-        darkTheme: ThemeData(colorSchemeSeed: const Color(0xFF2E7D5B), brightness: Brightness.dark),
+        theme: tvcTheme(const Color(0xFF2E7D5B)),
+        darkTheme: tvcTheme(const Color(0xFF2E7D5B), brightness: Brightness.dark),
         home: const _Gate(),
       );
 }
