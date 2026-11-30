@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tvc_core/tvc_core.dart';
 
 import '../../providers.dart';
 import '../onboarding/onboarding_screen.dart';
@@ -8,8 +9,8 @@ class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final ok = await showDialog<bool>(context: context, builder: (_) => const _DeleteDialog());
-    if (ok != true) return;
+    final ok = await confirmDeleteAccount(context, appName: 'PlateWise', what: 'profile, food log, weights and favourites');
+    if (!ok) return;
     await ref.read(repoProvider).deleteAccount(ref.read(uidProvider)!);
     final auth = ref.read(authActionsProvider);
     await auth.deleteUser();
@@ -56,36 +57,4 @@ class SettingsScreen extends ConsumerWidget {
       ]),
     );
   }
-}
-
-/// Owns its controller so the closing animation never builds a disposed one.
-class _DeleteDialog extends StatefulWidget {
-  const _DeleteDialog();
-
-  @override
-  State<_DeleteDialog> createState() => _DeleteDialogState();
-}
-
-class _DeleteDialogState extends State<_DeleteDialog> {
-  final _c = TextEditingController();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Delete account?'),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('This deletes your profile, food log, weights and favourites, and your PlateWise account. '
-              'It cannot be undone. Type DELETE to confirm.'),
-          TextField(key: const Key('confirmDelete'), controller: _c, onChanged: (_) => setState(() {})),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: _c.text == 'DELETE' ? () => Navigator.pop(context, true) : null, child: const Text('Delete')),
-        ],
-      );
 }
