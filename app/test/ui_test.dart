@@ -25,6 +25,8 @@ class FakeAuth implements AuthActions {
   Future<void> deleteUser() async => calls.add('deleteUser');
   @override
   Future<void> signOut() async => calls.add('signOut');
+  @override
+  Future<void> signInWithGoogle() async => calls.add('signInWithGoogle');
 }
 
 String d(int offset) => ymd(DateTime(2026, 12, 1).add(Duration(days: offset)));

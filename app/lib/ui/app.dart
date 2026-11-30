@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,11 +38,11 @@ class _Gate extends ConsumerWidget {
   }
 }
 
-class _SignIn extends StatelessWidget {
+class _SignIn extends ConsumerWidget {
   const _SignIn();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -53,7 +52,7 @@ class _SignIn extends StatelessWidget {
               const Text('Snap your plate, know your calories.', textAlign: TextAlign.center),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: () => FirebaseAuth.instance.signInWithProvider(GoogleAuthProvider()),
+                onPressed: () => ref.read(authActionsProvider).signInWithGoogle(),
                 child: const Text('Continue with Google'),
               ),
             ]),

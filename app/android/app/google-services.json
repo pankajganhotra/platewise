@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "643509056316-c5ibgrks330kdk5h7j63d163eob7a502.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "in.co.thevibecoder.platewise",
+            "certificate_hash": "9a0d2edec6f865458f516fc2fcd4a98314b085d5"
+          }
+        },
+        {
           "client_id": "643509056316-n9sdn82qv50eg3tp2jpgpjjk27ftni76.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
