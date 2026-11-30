@@ -4,6 +4,7 @@ import 'package:tvc_core/tvc_core.dart';
 
 import '../providers.dart';
 import 'home.dart';
+import 'kit/tokens.dart';
 import 'intro_pages.dart';
 import 'onboarding/onboarding_screen.dart';
 
@@ -13,8 +14,8 @@ class PlateWiseApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'PlateWise',
-        theme: tvcTheme(const Color(0xFF2E7D5B)),
-        darkTheme: tvcTheme(const Color(0xFF2E7D5B), brightness: Brightness.dark),
+        theme: pwTheme(Brightness.light),
+        darkTheme: pwTheme(Brightness.dark),
         home: const TvcOnboardingGate(pages: introPages, child: _Gate()),
       );
 }
