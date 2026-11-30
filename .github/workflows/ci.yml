@@ -11,3 +11,4 @@ jobs:
     uses: pankajganhotra/tvc-core/.github/workflows/flutter-ci.yml@main
     with:
       working-directory: app
+    secrets: inherit
