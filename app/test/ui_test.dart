@@ -201,12 +201,16 @@ void main() {
       await open(t, FakeReader(), tab: 'Settings');
       await t.tap(find.text('Edit profile'));
       await settleReal(t);
+      for (var i = 0; i < 2; i++) {
+        await t.tap(find.text('Continue'));
+        await settleReal(t);
+      }
       await t.enterText(find.byKey(const Key('weight')), '90');
-      await t.ensureVisible(find.text('Continue'));
-      await t.tap(find.text('Continue'));
-      await settleReal(t);
-      await t.ensureVisible(find.text('Start logging'));
-      await t.tap(find.text('Start logging'));
+      for (var i = 0; i < 3; i++) {
+        await t.tap(find.text('Continue'));
+        await settleReal(t);
+      }
+      await t.tap(find.text('Start tracking'));
       await settleReal(t);
       final doc = (await db.doc('users/u1').get()).data()!;
       expect(doc['profile']['weightG'], 90000);
