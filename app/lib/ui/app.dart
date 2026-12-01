@@ -45,21 +45,44 @@ class _SignIn extends ConsumerWidget {
   const _SignIn();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('PlateWise', style: Theme.of(context).textTheme.headlineLarge),
-              const SizedBox(height: 8),
-              const Text('Snap your plate, know your calories.', textAlign: TextAlign.center),
-              const SizedBox(height: 24),
-              FilledButton(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: PwSpace.gutter),
+          child: Column(children: [
+            const Spacer(flex: 3),
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(color: s.primaryContainer, borderRadius: BorderRadius.circular(PwRadius.lg)),
+              child: Icon(Icons.restaurant, size: 48, color: s.onPrimaryContainer),
+            ),
+            const SizedBox(height: PwSpace.xl),
+            Text('PlateWise', style: text.displaySmall),
+            const SizedBox(height: PwSpace.sm),
+            Text('Snap your plate, know your calories.',
+                textAlign: TextAlign.center, style: text.bodyLarge?.copyWith(color: s.onSurfaceVariant)),
+            const Spacer(flex: 4),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(shape: const StadiumBorder()),
                 onPressed: () => ref.read(authActionsProvider).signInWithGoogle(),
-                child: const Text('Continue with Google'),
+                icon: const Icon(Icons.account_circle_outlined),
+                label: const Text('Continue with Google'),
               ),
-            ]),
-          ),
+            ),
+            const SizedBox(height: PwSpace.md),
+            Text('Your meals stay on your account. Photos are read by AI and not stored.',
+                textAlign: TextAlign.center, style: text.labelMedium?.copyWith(color: s.onSurfaceVariant)),
+            const SizedBox(height: PwSpace.xl),
+          ]),
         ),
-      );
+      ),
+    );
+  }
 }
