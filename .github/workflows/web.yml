@@ -1,0 +1,16 @@
+# Web version (non-game apps only): build Flutter web and deploy to Vercel via tvc-core's reusable workflow.
+# PRs -> preview URL, main -> production (<slug>.thevibecoder.co.in). Fill in the <slug>-web Vercel project id.
+name: Web
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  web:
+    uses: pankajganhotra/tvc-core/.github/workflows/flutter-web-deploy.yml@main
+    with:
+      working-directory: app
+      vercel-project-id: prj_DuWoHCr4ivEglAC4lolkBFQWtHi5
+    secrets: inherit
