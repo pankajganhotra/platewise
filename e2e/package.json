@@ -1,0 +1,12 @@
+{
+  "name": "platewise-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "cd ../app && flutter build web --debug -t lib/main_e2e.dart",
+    "test": "firebase emulators:exec --config ../firebase.json --only auth,firestore --project demo-platewise \"playwright test\""
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

@@ -4,6 +4,9 @@
     "location": "asia-south1"
   },
   "emulators": {
+    "auth": {
+      "port": 9099
+    },
     "firestore": {
       "port": 8085
     },
