@@ -19,10 +19,11 @@ void main() {
     expect(find.textContaining('Photo logging needs a connection'), findsOneWidget);
     expect((await db.collection('users/u1/entries').get()).docs, isEmpty);
 
+    await t.tap(find.text('Add by hand')); // the error banner's shortcut
+    await settleReal(t);
     await t.enterText(find.byKey(const Key('manualName')), 'Masala chai');
     await t.enterText(find.byKey(const Key('manualKcal')), '90');
-    await t.ensureVisible(find.text('Add by hand'));
-    await t.tap(find.text('Add by hand'));
+    await t.tap(find.text('Add'));
     await settleReal(t);
     final docs = (await db.collection('users/u1/entries').get()).docs;
     expect(docs, hasLength(1));

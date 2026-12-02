@@ -54,7 +54,10 @@ void main() {
       child: const MaterialApp(home: HomeScreen()),
     ));
     await settleReal(t);
-    if (tab != 'Today') {
+    if (tab == 'Log') {
+      await t.tap(find.byTooltip('Add food'));
+      await settleReal(t);
+    } else if (tab != 'Today') {
       await t.tap(find.text(tab).last);
       await settleReal(t);
     }
@@ -98,8 +101,7 @@ void main() {
     testWidgets('Save adds one entry', (t) async {
       await open(t, FakeReader(items: [item('roti', 240), item('dal', 210)]), tab: 'Log');
       await photo(t);
-      await t.ensureVisible(find.text('Save'));
-      await t.tap(find.text('Save'));
+      await t.tap(find.text('Save to Lunch'));
       await settleReal(t);
       final e = await entries();
       expect(e, hasLength(1));
@@ -118,8 +120,7 @@ void main() {
       repo.addEntry('u1', MealEntry(id: '', date: '2026-11-30', meal: 'lunch', source: 'photo', items: [item('rajma chawal', 450)], createdAtMs: 1));
       final reader = FakeReader(items: [item('roti', 240)]);
       await open(t, reader, tab: 'Log');
-      await t.ensureVisible(find.text('Add again').first);
-      await t.tap(find.text('Add again').first);
+      await t.tap(find.byTooltip('Add 1×').first);
       await settleReal(t);
       expect(reader.calls, 0);
       final today = (await entries()).where((e) => e['date'] == '2026-12-01').toList();
