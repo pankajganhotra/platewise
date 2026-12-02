@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tvc_core/tvc_core.dart';
@@ -16,6 +17,7 @@ class PlateWiseApp extends StatelessWidget {
         title: 'PlateWise',
         theme: pwTheme(Brightness.light),
         darkTheme: pwTheme(Brightness.dark),
+        builder: kIsWeb ? (context, child) => WebFrame(child: child!) : null,
         home: const TvcOnboardingGate(pages: introPages, child: _Gate()),
       );
 }

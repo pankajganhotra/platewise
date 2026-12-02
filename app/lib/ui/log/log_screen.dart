@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -114,8 +113,6 @@ class _LogScreenState extends ConsumerState<LogScreen> {
       });
     } on MealReadError {
       if (token == _token) setState(() => _message = kUnreadable);
-    } on SocketException {
-      if (token == _token) setState(() => _message = kOffline);
     } on TimeoutException {
       if (token == _token) setState(() => _message = kOffline);
     } catch (e) {
