@@ -28,7 +28,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: tvcTheme(const Color(0xFF2E7D5B)).copyWith(
+      theme: tvcTheme(TvcPalette.freshLight).copyWith(
         textTheme: Typography.material2021().black.apply(fontFamily: 'Roboto'),
         filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(textStyle: const TextStyle(fontFamily: 'Roboto', fontSize: 16, fontWeight: FontWeight.w600))),
       ),

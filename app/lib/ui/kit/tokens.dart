@@ -61,13 +61,7 @@ abstract final class PwRadius {
 }
 
 ThemeData pwTheme(Brightness b) {
-  final base = tvcTheme(pwScheme(b).primary, brightness: b);
-  final s = pwScheme(b);
-  final text = base.textTheme.apply(fontFamily: 'PlusJakartaSans');
-  return base.copyWith(
-    colorScheme: s,
-    textTheme: text.copyWith(bodyMedium: text.bodyMedium?.copyWith(fontSize: 16)),
-    scaffoldBackgroundColor: s.surface,
-    appBarTheme: base.appBarTheme.copyWith(backgroundColor: s.surface, surfaceTintColor: Colors.transparent),
-  );
+  final base = tvcTheme(b == Brightness.dark ? TvcPalette.freshDark : TvcPalette.freshLight);
+  // Body copy >= 16px (the tvc_core default is 14 for bodyMedium).
+  return base.copyWith(textTheme: base.textTheme.copyWith(bodyMedium: base.textTheme.bodyMedium?.copyWith(fontSize: 16)));
 }
