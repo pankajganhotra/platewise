@@ -48,7 +48,7 @@ dependencies:
   tvc_core:
     git:
       url: https://github.com/pankajganhotra/tvc-core.git
-      ref: v0.4.1
+      ref: 25dbc2d
       path: packages/tvc_core
 
 dev_dependencies:
