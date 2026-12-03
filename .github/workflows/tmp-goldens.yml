@@ -1,0 +1,20 @@
+name: tmp-goldens
+on:
+  push:
+    branches: [tvca-236-font-onboarding]
+    paths: [.github/workflows/tmp-goldens.yml]
+permissions:
+  contents: write
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: app}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - run: flutter pub get
+      - run: flutter test --update-goldens test/onboarding_golden_test.dart
+      - run: |
+          git config user.name "tvc-bot"; git config user.email "bot@thevibecoder.co.in"
+          git add test/goldens && git commit -m "Regenerate onboarding goldens (TVCA-236)" && git push
