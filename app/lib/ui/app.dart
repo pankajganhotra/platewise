@@ -18,7 +18,7 @@ class PlateWiseApp extends StatelessWidget {
         theme: pwTheme(Brightness.light),
         darkTheme: pwTheme(Brightness.dark),
         builder: kIsWeb ? (context, child) => WebFrame(child: child!) : null,
-        home: const TvcOnboardingGate(pages: introPages, child: _Gate()),
+        home: TvcOnboardingGate(pages: introPages, child: _Gate()),
       );
 }
 
