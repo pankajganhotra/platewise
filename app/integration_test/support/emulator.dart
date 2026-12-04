@@ -206,6 +206,9 @@ Future<void> pumpSignedIn(WidgetTester t, {bool aiConsent = true}) async {
   await waitFor(t, find.text('Meals'));
 }
 
+/// The Today hero's visible text is "Eaten" or "N eaten · target M"; "kilocalories" is only its semantics label.
+Finder todayEatenText() => find.byWidgetPredicate((w) => w is Text && (w.data ?? '').toLowerCase().contains('eaten'));
+
 /// Polls the UI until [finder] matches. Emulator round trips happen between frames, so pumpAndSettle is not used.
 Future<void> waitFor(WidgetTester t, Finder finder, {String? what, Duration timeout = const Duration(seconds: 20)}) async {
   final end = DateTime.now().add(timeout);

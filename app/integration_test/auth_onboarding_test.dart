@@ -61,7 +61,7 @@ void main() {
     await waitFor(t, find.text('Daily target'));
     await tapText(t, 'Start tracking');
     await waitFor(t, find.text('Meals'));
-    expect(find.textContaining('kilocalories'), findsWidgets);
+    expect(todayEatenText(), findsWidgets);
   });
 
   testWidgets('onboarding rejects an implausible birth year', (t) async {

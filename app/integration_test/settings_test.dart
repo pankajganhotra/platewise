@@ -58,7 +58,7 @@ void main() {
 
     await tapText(t, 'Continue with Google');
     await waitFor(t, find.text('Meals'));
-    expect(find.textContaining('kilocalories'), findsWidgets);
+    expect(todayEatenText(), findsWidgets);
   });
 
   testWidgets('edit profile opens the onboarding flow with the saved profile', (t) async {

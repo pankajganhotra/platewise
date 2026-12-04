@@ -100,6 +100,6 @@ void main() {
     await waitFor(t, find.widgetWithText(AppBar, 'Settings'));
     await goTab(t, 'Today');
     await waitFor(t, find.text('Meals'));
-    expect(find.textContaining('kilocalories'), findsWidgets);
+    expect(todayEatenText(), findsWidgets);
   });
 }
