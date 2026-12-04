@@ -14,6 +14,7 @@ import 'package:platewise/ai/meal_reader.dart';
 import 'package:platewise/data/repo.dart';
 import 'package:platewise/domain/body.dart';
 import 'package:platewise/domain/food.dart';
+import 'package:platewise/firebase_options.dart';
 import 'package:platewise/providers.dart';
 import 'package:platewise/ui/app.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -96,7 +97,7 @@ Future<String> signInAs(String account) async {
   return cred.user!.uid;
 }
 
-/// Project id of the native default app (from google-services.json). Android creates it, so it is never initialised here.
+/// Project id of the default Firebase app.
 String get projectId => Firebase.app().options.projectId;
 
 var _emulatorsWired = false;
@@ -105,6 +106,7 @@ var _emulatorsWired = false;
 Future<void> setUpEmulators() async {
   if (_emulatorsWired) return;
   _emulatorsWired = true;
+  if (Firebase.apps.isEmpty) await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FirebaseFirestore.instance.useFirestoreEmulator('127.0.0.1', _firestorePort);
   await FirebaseAuth.instance.useAuthEmulator('127.0.0.1', _authPort);
 }
