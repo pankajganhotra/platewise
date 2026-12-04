@@ -1,0 +1,17 @@
+# End-to-end tests (integration_test/ on an Android emulator + Firebase emulators) on every PR (preview) and main,
+# via tvc-core's reusable workflow. Never run these locally: the laptop has no RAM for an emulator.
+name: E2E
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    uses: pankajganhotra/tvc-core/.github/workflows/flutter-e2e.yml@main
+    with:
+      working-directory: app
+      firebase-project: demo-platewise
+    secrets: inherit
