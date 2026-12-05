@@ -63,7 +63,7 @@ class _SignIn extends ConsumerWidget {
               child: Icon(Icons.restaurant, size: 48, color: s.onPrimaryContainer),
             ),
             const SizedBox(height: PwSpace.xl),
-            Text('PlateWise', style: text.displaySmall),
+            FittedBox(fit: BoxFit.scaleDown, child: Text('PlateWise', maxLines: 1, softWrap: false, style: text.displaySmall)),
             const SizedBox(height: PwSpace.sm),
             Text('Snap your plate, know your calories.',
                 textAlign: TextAlign.center, style: text.bodyLarge?.copyWith(color: s.onSurfaceVariant)),
