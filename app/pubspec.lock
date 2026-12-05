@@ -918,8 +918,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/tvc_core"
-      ref: "25dbc2d"
-      resolved-ref: "25dbc2d9abe4b9ddb74f0f79773d1a22e1efe588"
+      ref: "955bac69ae3fa8c6436828b032814af7e56bb6ef"
+      resolved-ref: "955bac69ae3fa8c6436828b032814af7e56bb6ef"
       url: "https://github.com/pankajganhotra/tvc-core.git"
     source: git
     version: "0.4.1"
