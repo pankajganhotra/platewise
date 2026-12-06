@@ -1,0 +1,33 @@
+name: update-goldens-tmp
+on:
+  push:
+    branches: [tvca-489-repin-tvc-core]
+    paths: [".github/workflows/update-goldens-tmp.yml"]
+permissions:
+  contents: write
+jobs:
+  u:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    env:
+      TVC_TOKEN: ${{ secrets.TVC_CORE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - if: env.TVC_TOKEN != ''
+        run: git config --global url."https://x-access-token:${TVC_TOKEN}@github.com/pankajganhotra/tvc-core".insteadOf "https://github.com/pankajganhotra/tvc-core"
+      - run: flutter pub get
+      - run: flutter test --update-goldens test/onboarding_golden_test.dart
+      - run: |
+          git config user.name "Bolt"; git config user.email "bolt@thevibecoder.co.in"
+          git rm -q ../.github/workflows/update-goldens-tmp.yml
+          git add test/goldens
+          git commit -m "Update onboarding goldens for tvc_core 211ecb4 (TVCA-489)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+          git push
