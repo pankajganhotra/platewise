@@ -4,9 +4,15 @@ name: E2E
 
 on:
   pull_request:
+    paths-ignore: ['**.md', 'docs/**']
   push:
+    paths-ignore: ['**.md', 'docs/**']
     branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   e2e:
