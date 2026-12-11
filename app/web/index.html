@@ -44,6 +44,31 @@
 
   <title>PlateWise</title>
   <link rel="manifest" href="manifest.json">
+  <!-- Vercel Web Analytics (cookieless) -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <!-- Anonymous page-view count (no cookies, no visitor id): host, path, utm_source, utm_campaign, ref, referrer host. TVC-9 -->
+  <script>
+  (function () {
+    try {
+      var h = location.hostname;
+      if (h === 'localhost' || h === '127.0.0.1') return;
+      var q = new URLSearchParams(location.search), rh = '';
+      try { rh = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+      if (rh === h) rh = '';
+      var c = function (v) { return { stringValue: String(v || '').slice(0, 100) }; };
+      var id = Array.from(crypto.getRandomValues(new Uint8Array(10)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      var db = 'projects/tvc-platewise/databases/(default)/documents';
+      fetch('https://firestore.googleapis.com/v1/' + db + ':commit?key=AIzaSyBaiySGA8QLRcZtjaZlp8EKVLg7jezffMw', {
+        method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ writes: [{
+          update: { name: db + '/visits/' + id, fields: { host: c(h), path: c(location.pathname), utm_source: c(q.get('utm_source')), utm_campaign: c(q.get('utm_campaign')), ref: c(q.get('ref')), referrer: c(rh) } },
+          updateTransforms: [{ fieldPath: 'ts', setToServerValue: 'REQUEST_TIME' }],
+          currentDocument: { exists: false } }] })
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+  </script>
 </head>
 <body>
   <!--
