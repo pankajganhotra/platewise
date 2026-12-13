@@ -1,8 +1,4 @@
 {
-  "framework": "create-react-app",
-  "buildCommand": "true",
-  "installCommand": "true",
-  "outputDirectory": ".",
   "rewrites": [
     {
       "source": "/((?!.*\\.).*)",
