@@ -949,11 +949,11 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/tvc_core"
-      ref: "1ac3d97f6058a58c5a38dae198872bd697fa78bb"
-      resolved-ref: "1ac3d97f6058a58c5a38dae198872bd697fa78bb"
+      ref: e6863186c10b8686680b339344dec3be791a5cfa
+      resolved-ref: e6863186c10b8686680b339344dec3be791a5cfa
       url: "https://github.com/pankajganhotra/tvc-core.git"
     source: git
-    version: "0.4.3"
+    version: "0.4.4"
   typed_data:
     dependency: transitive
     description:
