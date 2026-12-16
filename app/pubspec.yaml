@@ -48,7 +48,7 @@ dependencies:
   tvc_core:
     git:
       url: https://github.com/pankajganhotra/tvc-core.git
-      ref: dc0b2f8ef5099a63ab3e4daa8657b30fcd252de5
+      ref: 1ac3d97f6058a58c5a38dae198872bd697fa78bb
       path: packages/tvc_core
 
 dev_dependencies:
