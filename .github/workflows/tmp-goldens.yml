@@ -1,7 +1,7 @@
 name: tmp-goldens
 on:
-  push:
-    branches: [tvc56-min16]
+  pull_request:
+    branches: [main]
 jobs:
   g:
     runs-on: ubuntu-latest
