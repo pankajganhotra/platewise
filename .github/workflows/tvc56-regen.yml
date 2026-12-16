@@ -1,4 +1,4 @@
-name: tmp-goldens
+name: tvc56-regen
 on:
   pull_request:
     branches: [main]
