@@ -1,0 +1,26 @@
+name: tmp-goldens
+on:
+  push:
+    branches: [tvc56-min16]
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    env:
+      TVC_TOKEN: ${{ secrets.TVC_CORE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - if: env.TVC_TOKEN != ''
+        run: git config --global url."https://x-access-token:${TVC_TOKEN}@github.com/pankajganhotra/tvc-core".insteadOf "https://github.com/pankajganhotra/tvc-core"
+      - run: flutter pub get
+      - run: flutter test --update-goldens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goldens
+          path: app/test/goldens
