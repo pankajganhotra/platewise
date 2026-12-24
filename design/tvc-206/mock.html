@@ -1,0 +1,177 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>PlateWise v2 design mock (TVC-206)</title>
+<style>
+@font-face{font-family:Fraunces;src:url(fonts/Fraunces.ttf) format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/Inter-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/Inter-Medium.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/Inter-SemiBold.ttf);font-weight:600;font-display:swap}
+/* Named colours. Light = steel plate on a cool kitchen-counter white; dark = tawa. */
+:root{--ground:#EEF0EE;--raised:#FFFFFF;--ink:#15201A;--muted:#55605A;--hair:#D5DAD6;--methi:#1D6B47;--onmethi:#FFFFFF;--methi-wash:#DCEBE2;
+--protein:#C2410C;--carbs:#B7791F;--fat:#2563A8;--steel1:#F7F8F7;--steel2:#C5CCC8;--steel3:#9AA39E;--shadow:rgba(21,32,26,.16)}
+.dark{--ground:#0E1210;--raised:#181D1A;--ink:#E8ECE9;--muted:#A3ADA7;--hair:#2A322E;--methi:#74D3A6;--onmethi:#06281A;--methi-wash:#15352A;
+--protein:#FFB784;--carbs:#F2C265;--fat:#8DB8F0;--steel1:#5B625E;--steel2:#343A37;--steel3:#232826;--shadow:rgba(0,0,0,.55)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{width:390px;min-height:844px;background:var(--ground);color:var(--ink);font:400 1rem/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.phone{width:390px;height:844px;position:relative;overflow:hidden;padding:44px 20px 0}
+.disp{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 60,"WONK" 0,"opsz" 96;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--muted)}
+.kicker{font-size:1rem;color:var(--muted);font-weight:500}
+h1{font-size:2.125rem;line-height:1.1;font-weight:560}
+h2{font-size:1.5rem;line-height:1.2;font-weight:560}
+/* capsule nav, from the Pill capsule look */
+.phone::after{content:'';position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(to top,var(--ground) 45%,transparent);pointer-events:none}
+.nav{z-index:2;position:absolute;left:16px;right:16px;bottom:18px;height:64px;border-radius:999px;background:var(--raised);box-shadow:0 10px 30px var(--shadow),0 0 0 1px var(--hair);display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+.nav a{flex:1;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-weight:500;font-size:1rem;text-decoration:none}
+.nav a.on{background:var(--methi);color:var(--onmethi);flex:1.5}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cap{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 26px;border-radius:999px;font-weight:600;font-size:1rem;border:0}
+.cap.solid{background:var(--methi);color:var(--onmethi)}
+.cap.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--hair)}
+/* Today */
+.hero{position:relative;width:350px;height:330px;margin:6px auto 0}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.center{position:absolute;left:0;right:0;top:150px;text-align:center}
+.center b{display:block;font-size:4rem;line-height:1;font-weight:600}
+.macros{display:flex;gap:18px;margin-top:6px}
+.macros>div{flex:1}
+.macros .v{font-size:1.125rem;font-weight:600}
+.bar{height:6px;border-radius:9px;background:var(--hair);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+.meal{display:flex;align-items:baseline;justify-content:space-between;padding:14px 0 2px}
+.meal h3{font-family:Fraunces,Georgia,serif;font-weight:560;font-size:1.375rem}
+.item{display:flex;justify-content:space-between;color:var(--ink);font-size:1rem;padding:2px 0}
+.item small{display:block;color:var(--muted);font-size:1rem}
+.rule{height:1px;background:var(--hair);margin-top:12px}
+.add{margin-top:16px;width:100%;height:52px;border-radius:999px;border:1.5px dashed var(--steel3);background:transparent;color:var(--ink);font:500 1rem Inter;display:flex;align-items:center;justify-content:center;gap:8px}
+/* Intro */
+.intro{padding:0}
+.intro .art{position:absolute;right:-120px;top:-70px;width:560px;height:560px}
+.intro .copy{position:absolute;left:24px;right:24px;bottom:40px}
+.intro h1{font-size:2.25rem;margin-bottom:14px}
+.intro p{font-size:1.0625rem;color:var(--muted);max-width:32ch}
+.dots{display:flex;gap:6px;margin:28px 0 20px}.dots i{width:8px;height:8px;border-radius:9px;background:var(--hair)}.dots i.on{width:28px;background:var(--methi)}
+.row{display:flex;gap:12px;align-items:center}
+/* Log */
+.snap{position:relative;height:340px;margin:18px -20px 0;overflow:hidden}
+.snap svg.plate{position:absolute;left:35px;top:10px;width:320px;height:320px}
+.tag{position:absolute;background:var(--raised);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:1rem;font-weight:500;box-shadow:0 6px 18px var(--shadow);white-space:nowrap}
+.tag b{font-weight:600;margin-left:6px}
+.corner{position:absolute;width:34px;height:34px;border:3px solid var(--methi)}
+.field{margin-top:18px;height:56px;border-radius:999px;background:var(--raised);box-shadow:inset 0 0 0 1.5px var(--hair);display:flex;align-items:center;padding:0 22px;color:var(--muted);font-size:1rem}
+/* Progress */
+.seg{display:inline-flex;background:var(--raised);border-radius:999px;padding:4px;box-shadow:inset 0 0 0 1px var(--hair)}
+.seg span{height:40px;min-width:56px;padding:0 14px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:500;color:var(--muted)}
+.seg span.on{background:var(--methi);color:var(--onmethi)}
+.big{font-size:4.5rem;line-height:1;font-weight:600}
+.chart{margin:18px -20px 0;height:210px}
+.note{margin-top:20px;background:var(--methi-wash);border-radius:28px;padding:18px 20px;font-size:1rem}
+.facts{display:flex;gap:26px;margin-top:20px}
+.facts div b{display:block;font-family:Fraunces,Georgia,serif;font-size:1.75rem;font-weight:560}
+/* 200% text: stack what sat side by side */
+.ts .macros,.ts .facts{flex-direction:column;gap:10px}
+.ts .meal,.ts .item{flex-wrap:wrap}
+.ts .nav a:not(.on) span{display:none}
+.ts .hero{height:auto;width:auto}.ts .hero svg{position:static;display:block;width:280px;height:280px;margin:0 auto}
+.ts .center{position:static;margin-top:4px}.ts .center b{font-size:3.5rem}
+.ts .phone::after{display:none}
+.ts .nav{position:absolute}
+.ts .phone{overflow:visible;height:auto;padding-bottom:110px}
+.ts body{overflow:visible}
+@media (prefers-reduced-motion:no-preference){.fill{transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}}
+</style></head>
+<body><div id="root"></div>
+<script>
+const q=new URLSearchParams(location.search), S=q.get('s')||'today', D=q.get('dark')==='1', TS=+(q.get('ts')||1);
+if(D)document.documentElement.classList.add('dark');
+if(TS>1){document.documentElement.style.fontSize=(16*TS)+'px';document.documentElement.classList.add('ts')}
+
+// ---------- the thali: own code-drawn art, steel plate seen from above ----------
+const FOOD={
+ dal:{base:'#E3A62A',deep:'#B97A12',bits:['#7A3A10','#3F6B21','#F4D27A']},
+ sabzi:{base:'#7C8F2A',deep:'#56661A',bits:['#E0B33E','#A8432A','#C7D37A']},
+ raita:{base:'#F2EEE4',deep:'#D9D2C1',bits:['#5E8A3A','#C9B98F','#E8DCC4']},
+ chole:{base:'#9B5A24',deep:'#6E3B12',bits:['#D9A35E','#3F6B21','#C8804A']},
+ kheer:{base:'#F1E2C2',deep:'#D8C08E',bits:['#C49A3A','#8DA35A','#F7EEDA']},
+};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function bowl(cx,cy,r,food,id){
+ let s=`<g><circle cx="${cx+3}" cy="${cy+5}" r="${r+1}" fill="var(--shadow)" filter="url(#soft)"/>
+ <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#steelK)"/><circle cx="${cx}" cy="${cy}" r="${r-1}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
+ <circle cx="${cx}" cy="${cy}" r="${r*.8}" fill="url(#steelIn)"/>`;
+ if(food){const f=FOOD[food];
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r*.74}" fill="${f.base}"/><circle cx="${cx-r*.12}" cy="${cy-r*.12}" r="${r*.5}" fill="${f.deep}" opacity=".35" filter="url(#soft)"/>`;
+  for(let i=0;i<14;i++){const a=rnd()*6.283,d=rnd()*r*.6,c=f.bits[i%3];s+=`<circle cx="${(cx+Math.cos(a)*d).toFixed(1)}" cy="${(cy+Math.sin(a)*d).toFixed(1)}" r="${(1+rnd()*2.2).toFixed(1)}" fill="${c}"/>`}
+  s+=`<ellipse cx="${cx-r*.25}" cy="${cy-r*.3}" rx="${r*.22}" ry="${r*.1}" fill="#fff" opacity=".35" transform="rotate(-30 ${cx-r*.25} ${cy-r*.3})"/>`;
+ } else s+=`<circle cx="${cx}" cy="${cy}" r="${r*.62}" fill="none" stroke="var(--steel3)" stroke-width="1.5" stroke-dasharray="3 5"/>`;
+ return s+'</g>';
+}
+function roti(cx,cy,r){let s='';for(let k=2;k>=0;k--){const x=cx+k*5,y=cy+k*4;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${k?'#D9B57A':'#E6C68E'}" stroke="#B98B4E" stroke-width="1"/>`;}
+ for(let i=0;i<18;i++){const a=rnd()*6.283,d=rnd()*r*.85;s+=`<circle cx="${(cx+Math.cos(a)*d).toFixed(1)}" cy="${(cy+Math.sin(a)*d).toFixed(1)}" r="${(1.5+rnd()*3).toFixed(1)}" fill="#8A5A26" opacity="${(.25+rnd()*.4).toFixed(2)}"/>`}return s}
+function rice(cx,cy,r){let s=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.8}" fill="#F6F3EA" filter="url(#soft)" opacity=".9"/>`;
+ for(let i=0;i<90;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*r*.9,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*.8;s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.4" ry="1.3" fill="${rnd()>.3?'#FFFFFF':'#E5DFD0'}" transform="rotate(${(rnd()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return s}
+function salad(cx,cy){let s='';[[0,0,'#C9D96A'],[14,6,'#E2574C'],[-8,12,'#F3E9E6']].forEach(([dx,dy,c])=>{s+=`<circle cx="${cx+dx}" cy="${cy+dy}" r="11" fill="${c}" stroke="${c==='#F3E9E6'?'#B07AA0':'rgba(0,0,0,.12)'}" stroke-width="2"/>`});
+ s+=`<path d="M${cx+22} ${cy-14} q10 4 8 16 q-12 -2 -8 -16z" fill="#C0392B"/><path d="M${cx+24} ${cy-10} q4 2 3 8" stroke="#F5C26B" stroke-width="1.6" fill="none"/>`;return s}
+function thali({size=320,slots=null,full=false,progress=null}){
+ seed=11;const c=size/2,R=c-8;
+ let s=`<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Thali"><defs>
+ <radialGradient id="steelP" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="var(--steel1)"/><stop offset=".75" stop-color="var(--steel2)"/><stop offset="1" stop-color="var(--steel3)"/></radialGradient>
+ <radialGradient id="steelK" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="var(--steel1)"/><stop offset="1" stop-color="var(--steel3)"/></radialGradient>
+ <radialGradient id="steelIn" cx=".6" cy=".65" r=".8"><stop offset="0" stop-color="var(--steel1)"/><stop offset="1" stop-color="var(--steel2)"/></radialGradient>
+ <linearGradient id="rimL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+ <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+ <ellipse cx="${c+6}" cy="${c+12}" rx="${R}" ry="${R}" fill="var(--shadow)" filter="url(#soft)"/>
+ <circle cx="${c}" cy="${c}" r="${R}" fill="url(#steelP)"/>
+ <circle cx="${c}" cy="${c}" r="${R-3}" fill="none" stroke="url(#rimL)" stroke-width="5"/>
+ <circle cx="${c}" cy="${c}" r="${R-16}" fill="none" stroke="rgba(0,0,0,.10)" stroke-width="1.5"/>
+ <circle cx="${c}" cy="${c}" r="${R-17.5}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1"/>`;
+ if(progress!=null){const r=R-8,L=2*Math.PI*r;
+  s+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--methi)" stroke-opacity=".18" stroke-width="7"/>
+  <circle class="fill" cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--methi)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-progress)}" transform="rotate(-90 ${c} ${c})"/>`}
+ if(full){ // the intro thali: four katoris, rice, roti, salad
+  const k=R*.24;[[-.42,-.5,'dal'],[.08,-.62,'sabzi'],[.52,-.3,'raita'],[.58,.2,'kheer']].forEach(([x,y,f])=>s+=bowl(c+x*R,c+y*R,k,f));
+  s+=rice(c-R*.3,c+R*.32,R*.3)+roti(c+R*.18,c+R*.5,R*.2)+salad(c-R*.55,c-R*.02);
+ }
+ if(slots){const k=R*.2;slots.forEach((sl,i)=>{const a=(-160+i*(140/(slots.length-1)))*Math.PI/180;s+=bowl(c+Math.cos(a)*R*.62,c+Math.sin(a)*R*.62,k,sl&&sl.food)})}
+ return s+'</svg>'}
+
+const icons={today:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg>',log:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',progress:'<svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg>',me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'};
+const nav=on=>`<nav class="nav">${[['today','Today'],['log','Log'],['progress','Progress'],['me','You']].map(([k,l])=>`<a class="${k===on?'on':''}">${icons[k]}<span>${l}</span></a>`).join('')}</nav>`;
+const fmt=n=>n.toLocaleString('en-IN');
+
+const screens={
+today(){const target=2161,eaten=950,P=36,PT=90,C=60,F=16;
+ return `<div class="phone"><div class="kicker">Tuesday, 1 Dec</div><h1 class="disp">Good afternoon</h1>
+ <div class="hero" role="img" aria-label="${fmt(target-eaten)} kcal left of ${fmt(target)}">${thali({size:350,progress:eaten/target,slots:[{food:'kheer'},{food:'dal'},null,null]})}
+ <div class="center"><b class="disp num">${fmt(target-eaten)}</b><span>kcal left of ${fmt(target)}</span></div></div>
+ <div class="macros">${[['Protein',P,PT,'--protein'],['Carbs',C,null,'--carbs'],['Fat',F,null,'--fat']].map(([l,v,t,c])=>`<div><div class="muted">${l}</div><div class="v num">${v}${t?` <span class="muted" style="font-weight:400">of ${t}</span>`:''} g</div><div class="bar"><i style="width:${t?v/t*100:Math.min(100,v)}%;background:var(${c})"></i></div></div>`).join('')}</div>
+ <div class="meal"><h3>Breakfast</h3><span class="num">320 kcal</span></div><div class="item"><span>Oats with banana<small>12 g protein</small></span></div><div class="rule"></div>
+ <div class="meal"><h3>Lunch</h3><span class="num">630 kcal</span></div><div class="item"><span>Dal, rice and salad<small>24 g protein</small></span></div>
+ <button class="add">+ Add dinner</button></div>${nav('today')}`},
+intro(){const p=+(q.get('p')||1);const T=[['Calorie tracking that knows Indian food','Log dal, roti, sabzi and thali meals. PlateWise adds up calories and protein and builds a plan around your body.'],['Snap your plate, or type it','Take a photo and get the dishes, portions and calories in seconds. Or type "2 aloo paratha with curd".'],['Private by design','Sign in with Google next. No ads, no analytics. Delete your account and your log any time from Settings.']][p-1];
+ return `<div class="phone intro"><div class="art" aria-hidden="true">${thali({size:560,full:true})}</div>
+ <div class="copy"><h1 class="disp">${T[0]}</h1><p>${T[1]}</p><div class="dots">${[1,2,3].map(i=>`<i class="${i===p?'on':''}"></i>`).join('')}</div>
+ <div class="row"><button class="cap solid" style="flex:1">${p<3?'Next':'Continue with Google'}</button>${p<3?'<button class="cap ghost">Skip</button>':''}</div></div></div>`},
+log(){return `<div class="phone"><div class="kicker">Lunch, now</div><h1 class="disp">What's on your plate?</h1>
+ <div class="snap">${thali({size:320,full:true}).replace('<svg','<svg class="plate"')}
+ <i class="corner" style="left:30px;top:6px;border-right:0;border-bottom:0;border-radius:14px 0 0 0"></i><i class="corner" style="right:30px;top:6px;border-left:0;border-bottom:0;border-radius:0 14px 0 0"></i>
+ <i class="corner" style="left:30px;bottom:6px;border-right:0;border-top:0;border-radius:0 0 0 14px"></i><i class="corner" style="right:30px;bottom:6px;border-left:0;border-top:0;border-radius:0 0 14px 0"></i>
+ <span class="tag" style="left:22px;top:52px">Dal tadka<b class="num">180</b></span><span class="tag" style="right:18px;top:110px">Raita<b class="num">90</b></span>
+ <span class="tag" style="left:40px;top:236px">Jeera rice<b class="num">210</b></span><span class="tag" style="right:26px;top:262px">2 roti<b class="num">240</b></span></div>
+ <button class="cap solid" style="width:100%;margin-top:14px">${icons.log.replace('<svg','<svg width="22" height="22" style="stroke:currentColor;fill:none;stroke-width:1.8"')} Snap your plate</button>
+ <div class="field">or type "2 aloo paratha with curd"</div></div>${nav('log')}`},
+progress(){const w=[82.15,81.47,81.29,80.61,80.43,79.75,79.57,78.89,78.71,78.03,77.85,77.17,76.99,76.3];
+ const X=i=>20+i*(350/13),Y=v=>16+(82.5-v)*22;const pts=w.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+ return `<div class="phone"><h1 class="disp">Progress</h1><div style="margin-top:14px" class="seg"><span class="on">2W</span><span>1M</span><span>3M</span></div>
+ <div style="margin-top:22px" class="kicker">Today</div><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div class="big disp num">76.3<span style="font-size:1.75rem;font-weight:500"> kg</span></div><button class="cap solid">Log weight</button></div>
+ <div class="muted">Goal 76.0 kg, 0.3 to go. Down 2.9 kg this week.</div>
+ <svg class="chart" viewBox="0 0 390 210" role="img" aria-label="Weight, 82.2 to 76.3 kg over two weeks"><defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--methi)" stop-opacity=".22"/><stop offset="1" stop-color="var(--methi)" stop-opacity="0"/></linearGradient></defs>
+ <line x1="20" x2="370" y1="${Y(76)}" y2="${Y(76)}" stroke="var(--muted)" stroke-dasharray="4 6"/><text x="370" y="${Y(76)+22}" text-anchor="end" fill="var(--muted)" font-size="16">Goal 76 kg</text>
+ <polygon points="20,200 ${pts} 370,200" fill="url(#ar)"/><polyline points="${pts}" fill="none" stroke="var(--methi)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(13)}" cy="${Y(76.3)}" r="7" fill="var(--methi)" stroke="var(--ground)" stroke-width="3"/></svg>
+ <div class="facts"><div><span class="muted">Average intake</span><b class="num">1,890 kcal</b></div><div><span class="muted">Goal date</span><b>15 Dec</b></div></div>
+ <div class="note">Your scale is moving faster than your log suggests. Some of it may be water weight.</div>
+ </div>${nav('progress')}`}
+};
+document.getElementById('root').innerHTML=screens[S]();
+</script></body></html>

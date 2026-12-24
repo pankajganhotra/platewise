@@ -1,0 +1,3 @@
+PlateWise thali art (TVC-206)
+thali-light.png, thali-dark.png: original artwork drawn in code (SVG in design/tvc-206/mock.html, function thali()) by TVC for PlateWise, 2026-12-24. Owned by TVC; no third-party material; no credit required.
+Fonts used in the mockups: Fraunces (SIL Open Font License 1.1, fonts/OFL-Fraunces.txt), Inter (SIL OFL 1.1, fonts/Inter-OFL.txt).
