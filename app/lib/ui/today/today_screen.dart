@@ -6,22 +6,22 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/food.dart';
 import '../../providers.dart';
 import '../kit/tokens.dart';
+import '../kit/thali.dart';
 import '../kit/widgets.dart';
 
-const _meals = ['breakfast', 'lunch', 'snacks', 'dinner'];
-const _mealIcons = {
-  'breakfast': Icons.free_breakfast_outlined,
-  'lunch': Icons.lunch_dining_outlined,
-  'snacks': Icons.cookie_outlined,
-  'dinner': Icons.dinner_dining_outlined,
-};
+const _meals = ['breakfast', 'lunch', 'dinner', 'snacks'];
 
 String _cap(String m) => m[0].toUpperCase() + m.substring(1);
 final _n = NumberFormat.decimalPattern();
 
+String _greeting(DateTime t) => t.hour < 12 ? 'Good morning' : t.hour < 17 ? 'Good afternoon' : 'Good evening';
+
 /// Calories and macros eaten today against the targets. Over target is plain information, never red.
 class TodayScreen extends ConsumerWidget {
-  const TodayScreen({super.key});
+  const TodayScreen({super.key, this.onAdd});
+
+  /// Opens Log for [meal].
+  final void Function(String meal)? onAdd;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,110 +40,108 @@ class TodayScreen extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final macro = pwMacroColors(theme.brightness);
     final muted = text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
+    final big = MediaQuery.textScalerOf(context).scale(16) >= 24; // 150%+ text: stack instead of squeezing
 
+    final logged = [for (final m in _meals) if (entries.any((e) => e.meal == m)) m];
+    final left = target == null ? null : (target - eaten).abs();
     final heroLabel = target == null
-        ? '$eaten kilocalories eaten'
+        ? '${_n.format(eaten)} kilocalories eaten'
         : eaten > target
-            ? '$eaten of $target kilocalories, ${eaten - target} kcal over'
-            : '$eaten of $target kilocalories, ${target - eaten} remaining';
+            ? '${_n.format(left)} kcal over ${_n.format(target)}.'
+            : '${_n.format(left)} kcal left of ${_n.format(target)}.';
+    final loggedLabel = logged.isEmpty ? ' Nothing logged yet.' : ' ${logged.map(_cap).join(' and ')} logged.';
+    final numStyle = pwDisplayStyle(context, 64, height: 1);
+    final caption = target == null
+        ? 'kcal eaten'
+        : eaten > target
+            ? 'kcal over'
+            : 'kcal left of ${_n.format(target)}';
+    final centre = [
+      FittedBox(fit: BoxFit.scaleDown, child: Text(_n.format(target == null ? eaten : left), style: numStyle)),
+      Text(caption, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: scheme.onSurface)),
+    ];
+    final plate = big ? 280.0 : 350.0;
+    final next = _meals.firstWhere((m) => !logged.contains(m), orElse: () => 'snacks');
 
     return Scaffold(
       body: SafeArea(
-        child: ListView(padding: const EdgeInsets.fromLTRB(PwSpace.gutter, PwSpace.lg, PwSpace.gutter, PwSpace.xl), children: [
-          Semantics(header: true, child: Text(DateFormat('EEEE, d MMM').format(now), style: text.headlineMedium)),
-          const SizedBox(height: PwSpace.lg),
-          PwCard(
-            radius: PwRadius.xl,
-            padding: const EdgeInsets.all(PwSpace.gutter),
-            child: Column(children: [
-              Semantics(
-                container: true,
-                label: heroLabel,
-                child: ExcludeSemantics(
-                  child: Column(children: [
-                    if (target != null) ...[
-                      CalorieRing(eaten: eaten, target: target),
-                      const SizedBox(height: PwSpace.md),
-                      Text('${_n.format(eaten)} eaten · target ${_n.format(target)}', style: muted),
-                    ] else ...[
-                      Text('Eaten', style: text.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
-                      Text(_n.format(eaten), style: text.displayLarge?.copyWith(fontWeight: FontWeight.w800)),
-                      Text('kcal', style: muted),
-                    ],
-                  ]),
+        child: ListView(padding: const EdgeInsets.fromLTRB(PwSpace.gutter, PwSpace.lg, PwSpace.gutter, 120), children: [
+          Text(DateFormat('EEEE, d MMM').format(now), style: muted),
+          Semantics(header: true, child: Text(_greeting(now), style: pwDisplayStyle(context, 34))),
+          const SizedBox(height: PwSpace.md),
+          Semantics(
+            container: true,
+            label: heroLabel + loggedLabel,
+            child: ExcludeSemantics(
+              child: Column(children: [
+                Center(
+                  child: ThaliHero(
+                    size: plate,
+                    progress: target == null || target == 0 ? 0 : eaten / target,
+                    slots: [for (final m in _meals) logged.contains(m) ? thaliMealFood[m] : null],
+                    child: big ? null : Center(child: Padding(padding: const EdgeInsets.only(top: 56), child: Column(mainAxisSize: MainAxisSize.min, children: centre))),
+                  ),
                 ),
-              ),
-              const SizedBox(height: PwSpace.xl),
-              Row(children: [
-                Expanded(child: MacroBar(label: 'Protein', grams: protein, target: proteinTarget, color: macro.protein)),
-                const SizedBox(width: PwSpace.sm),
-                Expanded(child: MacroBar(label: 'Carbs', grams: carbs, color: macro.carbs)),
-                const SizedBox(width: PwSpace.sm),
-                Expanded(child: MacroBar(label: 'Fat', grams: fat, color: macro.fat)),
+                if (big) ...[const SizedBox(height: PwSpace.md), ...centre],
               ]),
-            ]),
+            ),
           ),
           const SizedBox(height: PwSpace.xl),
-          Semantics(header: true, child: Text('Meals', style: text.titleLarge)),
-          const SizedBox(height: PwSpace.sm),
-          if (entries.isEmpty) ...[
+          if (big) ...[
+            MacroBar(label: 'Protein', grams: protein, target: proteinTarget, color: macro.protein),
+            const SizedBox(height: PwSpace.lg),
+            MacroBar(label: 'Carbs', grams: carbs, color: macro.carbs),
+            const SizedBox(height: PwSpace.lg),
+            MacroBar(label: 'Fat', grams: fat, color: macro.fat),
+          ] else
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: MacroBar(label: 'Protein', grams: protein, target: proteinTarget, color: macro.protein)),
+              const SizedBox(width: PwSpace.lg),
+              Expanded(child: MacroBar(label: 'Carbs', grams: carbs, color: macro.carbs)),
+              const SizedBox(width: PwSpace.lg),
+              Expanded(child: MacroBar(label: 'Fat', grams: fat, color: macro.fat)),
+            ]),
+          const SizedBox(height: PwSpace.xl),
+          if (entries.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: PwSpace.sm),
-              child: Text('Nothing logged yet today. Open Log to add a meal.', style: muted),
+              padding: const EdgeInsets.only(bottom: PwSpace.lg),
+              child: Text('Nothing logged yet today. Add a meal to fill your plate.', style: muted),
             ),
-          ],
-          for (final m in _meals) ...[
-            _MealCard(meal: m, entries: [for (final e in entries) if (e.meal == m) e]),
-            const SizedBox(height: PwSpace.md),
-          ],
+          for (final m in _meals)
+            if (logged.contains(m)) ...[
+              _Meal(meal: m, entries: [for (final e in entries) if (e.meal == m) e]),
+              const PwDivider(),
+              const SizedBox(height: PwSpace.lg),
+            ],
+          PwCapsule(
+            label: '+ Add $next',
+            primary: false,
+            dashed: true,
+            height: 52,
+            onPressed: onAdd == null ? null : () => onAdd!(next),
+          ),
         ]),
       ),
     );
   }
 }
 
-class _MealCard extends ConsumerWidget {
-  const _MealCard({required this.meal, required this.entries});
+class _Meal extends StatelessWidget {
+  const _Meal({required this.meal, required this.entries});
   final String meal;
   final List<MealEntry> entries;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    final name = _cap(meal);
-    if (entries.isEmpty) {
-      return PwCard(
-        padding: const EdgeInsets.symmetric(horizontal: PwSpace.lg, vertical: PwSpace.sm),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Row(children: [
-            Icon(Icons.add, color: s.onSurfaceVariant),
-            const SizedBox(width: PwSpace.md),
-            Expanded(child: Text('Add ${meal.toLowerCase()}', style: text.titleMedium?.copyWith(color: s.onSurfaceVariant))),
-          ]),
-        ),
-      );
-    }
+  Widget build(BuildContext context) {
     final subtotal = entries.fold(0, (a, e) => a + e.totals.kcal);
-    return PwCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(color: s.primaryContainer, shape: BoxShape.circle),
-            child: Icon(_mealIcons[meal], color: s.onPrimaryContainer, size: 22),
-          ),
-          const SizedBox(width: PwSpace.md),
-          Expanded(child: Semantics(header: true, child: Text(name, style: text.titleMedium))),
-          Text('$subtotal kcal',
-              style: text.titleMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
-        ]),
-        const SizedBox(height: PwSpace.sm),
-        for (final e in entries) _FoodRow(entry: e),
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Expanded(child: Semantics(header: true, child: Text(_cap(meal), style: pwDisplayStyle(context, 22)))),
+        const SizedBox(width: PwSpace.md),
+        Text('$subtotal kcal', style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
       ]),
-    );
+      for (final e in entries) _FoodRow(entry: e),
+    ]);
   }
 }
 
@@ -203,13 +201,11 @@ class _FoodRow extends ConsumerWidget {
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(entry.items.map((i) => i.name).join(', '), style: text.bodyLarge),
+                    Text(entry.items.map((i) => i.name).join(', '), style: text.bodyLarge?.copyWith(fontSize: 16)),
                     Text('${entry.totals.proteinG} g protein',
                         style: text.bodyMedium?.copyWith(color: s.onSurfaceVariant, fontFeatures: tabular)),
                   ]),
                 ),
-                const SizedBox(width: PwSpace.md),
-                Text('${entry.totals.kcal} kcal', style: text.bodyMedium?.copyWith(fontFeatures: tabular)),
               ]),
             ),
           ),

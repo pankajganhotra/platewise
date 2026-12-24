@@ -1,5 +1,5 @@
-// TVC-206 "before" screenshots of the real screens with real fonts (goldens use Ahem blocks).
-// Run: flutter test tool/shots_test.dart --update-goldens   -> tool/shots/*.png (390 x 844 dp)
+// TVC-209 "after" screenshots (set the goldens prefix to before- on the old commit for the before set) of the real screens with real fonts (goldens use Ahem blocks).
+// Run: flutter test tool/shots_test.dart --update-goldens   -> tool/shots/after-*.png (390 x 844 dp)
 import 'dart:io';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -11,10 +11,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:platewise/data/repo.dart';
 import 'package:platewise/domain/body.dart';
 import 'package:platewise/domain/food.dart';
+import 'package:platewise/ui/home.dart';
 import 'package:platewise/ui/intro_pages.dart';
+import 'package:platewise/ui/log/log_screen.dart';
 import 'package:platewise/ui/kit/tokens.dart';
 import 'package:platewise/ui/progress/progress_screen.dart';
-import 'package:platewise/ui/today/today_screen.dart';
 import 'package:tvc_core/tvc_core.dart';
 
 import '../test/support/fakes.dart';
@@ -46,6 +47,7 @@ void main() {
     await _font('Inter', inter);
     await _font('packages/tvc_core/PlusJakartaSans', jak);
     await _font('PlusJakartaSans', jak);
+    await _font('Fraunces', ['assets/fonts/Fraunces.ttf']);
   });
 
   Future<void> shoot(WidgetTester t, String name, bool dark, double scale, Widget home, List<Override> ov) async {
@@ -63,7 +65,7 @@ void main() {
       ),
     ));
     await settleReal(t);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/before-$name.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/after-$name.png'));
   }
 
   for (final (v, dark, scale) in [('light', false, 1.0), ('dark', true, 1.0), ('light-200', false, 2.0)]) {
@@ -73,7 +75,7 @@ void main() {
       await repo.saveProfile('u1', Profile(sex: Sex.male, birthYear: 1996, heightCm: 175, weightG: 80000, goalWeightG: 75000, activity: Activity.moderate, ratePerWeekG: 500));
       repo.addEntry('u1', MealEntry(id: '', date: '2026-12-01', meal: 'breakfast', source: 'manual', items: [_i('Oats with banana', 320, 12)], createdAtMs: 1));
       repo.addEntry('u1', MealEntry(id: '', date: '2026-12-01', meal: 'lunch', source: 'manual', items: [_i('Dal, rice and salad', 630, 24)], createdAtMs: 2));
-      await shoot(t, 'today-$v', dark, scale, const Scaffold(body: TodayScreen()), overrides(db, FakeReader()));
+      await shoot(t, 'today-$v', dark, scale, const HomeScreen(), overrides(db, FakeReader()));
     });
     testWidgets('progress $v', (t) async {
       final db = FakeFirebaseFirestore();
@@ -87,7 +89,13 @@ void main() {
     });
   }
 
-  testWidgets('intro 1', (t) async {
-    await shoot(t, 'intro-light', false, 1, Scaffold(body: TvcOnboarding(pages: introPages, onDone: () {})), []);
-  });
+  for (final (v, dark, scale) in [('light', false, 1.0), ('dark', true, 1.0), ('light-200', false, 2.0)]) {
+    testWidgets('intro $v', (t) async {
+      await shoot(t, 'intro-$v', dark, scale, Scaffold(body: TvcOnboarding(pages: introPages, onDone: () {})), []);
+    });
+    testWidgets('log $v', (t) async {
+      final db = FakeFirebaseFirestore();
+      await shoot(t, 'log-$v', dark, scale, const LogScreen(), overrides(db, FakeReader()));
+    });
+  }
 }

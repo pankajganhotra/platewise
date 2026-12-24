@@ -58,7 +58,7 @@ void main() {
       await t.tap(find.byTooltip('Add food'));
       await settleReal(t);
     } else if (tab != 'Today') {
-      await t.tap(find.text(tab).last);
+      await t.tap(find.byTooltip(tab));
       await settleReal(t);
     }
   }
@@ -199,7 +199,7 @@ void main() {
   group('Settings', () {
     testWidgets('editing the profile recomputes targets', (t) async {
       final before = (await db.doc('users/u1').get()).data()!['targets']['kcal'] as int;
-      await open(t, FakeReader(), tab: 'Settings');
+      await open(t, FakeReader(), tab: 'You');
       await t.tap(find.text('Edit profile'));
       await settleReal(t);
       for (var i = 0; i < 2; i++) {
@@ -220,7 +220,7 @@ void main() {
 
     testWidgets('delete account needs DELETE typed, then deletes and signs out', (t) async {
       repo.addEntry('u1', MealEntry(id: '', date: '2026-12-01', meal: 'lunch', source: 'manual', items: [item('dal', 210)], createdAtMs: 1));
-      await open(t, FakeReader(), tab: 'Settings');
+      await open(t, FakeReader(), tab: 'You');
       await t.ensureVisible(find.text('Delete account'));
       await t.tap(find.text('Delete account'));
       await settleReal(t);

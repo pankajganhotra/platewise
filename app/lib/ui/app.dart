@@ -56,14 +56,10 @@ class _SignIn extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: PwSpace.gutter),
           child: Column(children: [
             const Spacer(flex: 3),
-            Container(
-              width: 96,
-              height: 96,
-              decoration: BoxDecoration(color: s.primaryContainer, borderRadius: BorderRadius.circular(PwRadius.lg)),
-              child: Icon(Icons.restaurant, size: 48, color: s.onPrimaryContainer),
-            ),
+            Image.asset(s.brightness == Brightness.dark ? 'assets/art/thali-dark.png' : 'assets/art/thali-light.png',
+                width: 200, height: 200, cacheWidth: 400, excludeFromSemantics: true),
             const SizedBox(height: PwSpace.xl),
-            FittedBox(fit: BoxFit.scaleDown, child: Text('PlateWise', maxLines: 1, softWrap: false, style: text.displaySmall)),
+            FittedBox(fit: BoxFit.scaleDown, child: Text('PlateWise', maxLines: 1, softWrap: false, style: pwDisplayStyle(context, 36))),
             const SizedBox(height: PwSpace.sm),
             Text('Snap your plate, know your calories.',
                 textAlign: TextAlign.center, style: text.bodyLarge?.copyWith(color: s.onSurfaceVariant)),

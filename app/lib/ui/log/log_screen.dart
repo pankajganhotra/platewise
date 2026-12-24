@@ -22,7 +22,10 @@ String _cap(String s) => s[0].toUpperCase() + s.substring(1);
 
 /// Photo, text, recent or manual logging. Read items go to a review list first; nothing is saved until Save.
 class LogScreen extends ConsumerStatefulWidget {
-  const LogScreen({super.key});
+  const LogScreen({super.key, this.meal});
+
+  /// Pre-selected meal (from Today's "Add" button); defaults to the meal for the time of day.
+  final String? meal;
 
   @override
   ConsumerState<LogScreen> createState() => _LogScreenState();
@@ -47,7 +50,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
   @override
   void initState() {
     super.initState();
-    _meal = mealForTime(ref.read(clockProvider)());
+    _meal = widget.meal ?? mealForTime(ref.read(clockProvider)());
   }
 
   @override
@@ -225,33 +228,37 @@ class _LogScreenState extends ConsumerState<LogScreen> {
       );
 
   Widget _captureBlock(bool canAsk) {
-    Widget tile(IconData icon, String label, bool camera, {required bool primary}) => Expanded(
-          child: FilledButton.tonal(
-              style: FilledButton.styleFrom(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(PwRadius.md)),
-                padding: const EdgeInsets.all(PwSpace.sm),
-                minimumSize: const Size(0, 96),
-              ),
-              onPressed: canAsk ? () => _photo(camera) : null,
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(icon, size: 32),
-                const SizedBox(height: PwSpace.xs),
-                Text(label, textAlign: TextAlign.center),
-              ]),
-            ),
-        );
-    return PwCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          tile(Icons.photo_camera, 'Take photo', true, primary: true),
-          const SizedBox(width: PwSpace.md),
-          tile(Icons.photo_library_outlined, 'Choose from gallery', false, primary: false),
-        ])),
-        const SizedBox(height: PwSpace.md),
-        Text('Photos are read by AI and not stored.',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-      ]),
-    );
+    final s = Theme.of(context).colorScheme;
+    final dark = s.brightness == Brightness.dark;
+    final corner = BorderSide(color: s.primary, width: 3);
+    Widget c(Alignment a, Border border, BorderRadius r) => Align(
+        alignment: a,
+        child: Container(width: 36, height: 36, decoration: BoxDecoration(border: border, borderRadius: r)));
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Semantics(
+        image: true,
+        label: 'A steel thali',
+        child: SizedBox(
+          height: 320,
+          child: Stack(alignment: Alignment.center, children: [
+            Image.asset(dark ? 'assets/art/thali-dark.png' : 'assets/art/thali-light.png', width: 300, height: 300, cacheWidth: 600, excludeFromSemantics: true),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Stack(children: [
+              c(Alignment.topLeft, Border(left: corner, top: corner), const BorderRadius.only(topLeft: Radius.circular(14))),
+              c(Alignment.topRight, Border(right: corner, top: corner), const BorderRadius.only(topRight: Radius.circular(14))),
+              c(Alignment.bottomLeft, Border(left: corner, bottom: corner), const BorderRadius.only(bottomLeft: Radius.circular(14))),
+              c(Alignment.bottomRight, Border(right: corner, bottom: corner), const BorderRadius.only(bottomRight: Radius.circular(14))),
+            ])),
+          ]),
+        ),
+      ),
+      const SizedBox(height: PwSpace.md),
+      PwCapsule(label: 'Take photo', icon: Icons.photo_camera_outlined, onPressed: canAsk ? () => _photo(true) : null),
+      const SizedBox(height: PwSpace.sm),
+      PwCapsule(label: 'Choose from gallery', icon: Icons.photo_library_outlined, primary: false, onPressed: canAsk ? () => _photo(false) : null),
+      const SizedBox(height: PwSpace.md),
+      Text('Photos are read by AI and not stored.',
+          textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
+    ]);
   }
 
   Widget _searchField(bool canAsk) {
@@ -267,7 +274,8 @@ class _LogScreenState extends ConsumerState<LogScreen> {
         suffixIcon: hasText && canAsk
             ? IconButton(tooltip: 'Read description', icon: const Icon(Icons.auto_awesome), onPressed: _describe)
             : null,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(PwRadius.sm), borderSide: BorderSide.none),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(999), borderSide: BorderSide.none),
+        fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
       ),
       onChanged: (_) => setState(() {}),
       onSubmitted: (_) {
@@ -466,8 +474,13 @@ class _LogScreenState extends ConsumerState<LogScreen> {
       ),
       bottomNavigationBar: reviewing ? _reviewBar() : null,
       body: ListView(
+        scrollCacheExtent: const ScrollCacheExtent.pixels(2000),
         padding: const EdgeInsets.fromLTRB(PwSpace.gutter, PwSpace.sm, PwSpace.gutter, PwSpace.xl),
         children: [
+          if (!reviewing && !_busy) ...[
+            Semantics(header: true, child: Text("What's on your plate?", style: pwDisplayStyle(context, 34))),
+            const SizedBox(height: PwSpace.md),
+          ],
           _mealChips(),
           const SizedBox(height: PwSpace.lg),
           if (_busy)
@@ -475,10 +488,10 @@ class _LogScreenState extends ConsumerState<LogScreen> {
           else if (reviewing)
             _review()
           else ...[
+            if (message != null) ...[_banner(message), const SizedBox(height: PwSpace.lg)],
             _captureBlock(canAsk),
             const SizedBox(height: PwSpace.lg),
             _searchField(canAsk),
-            if (message != null) ...[const SizedBox(height: PwSpace.md), _banner(message)],
             const SizedBox(height: PwSpace.md),
             Wrap(spacing: PwSpace.sm, children: [
               for (final (t, label) in [(_Tab.recent, 'Recent'), (_Tab.frequent, 'Frequent'), (_Tab.custom, 'Custom')])
