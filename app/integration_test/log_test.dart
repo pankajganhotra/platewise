@@ -36,7 +36,7 @@ void main() {
     await waitGone(t, find.text('Take photo'));
 
     await goTab(t, 'Today');
-    await waitFor(t, find.text('Meals'));
+    await waitFor(t, find.text('Today'));
     await waitFor(t, find.textContaining('Roti'));
   });
 
@@ -99,7 +99,7 @@ void main() {
     await goTab(t, 'Settings');
     await waitFor(t, find.widgetWithText(AppBar, 'Settings'));
     await goTab(t, 'Today');
-    await waitFor(t, find.text('Meals'));
+    await waitFor(t, find.text('Today'));
     expect(todayEatenText(), findsWidgets);
   });
 }

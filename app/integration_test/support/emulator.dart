@@ -203,7 +203,7 @@ Future<void> pumpApp(WidgetTester t, {bool introSeen = true}) async {
 Future<void> pumpSignedIn(WidgetTester t, {bool aiConsent = true}) async {
   await seedSignedInUser(aiConsent: aiConsent);
   await pumpApp(t);
-  await waitFor(t, find.text('Meals'));
+  await waitFor(t, find.text('Today'));
 }
 
 /// The Today hero's visible text is "Eaten" or "N eaten · target M"; "kilocalories" is only its semantics label.

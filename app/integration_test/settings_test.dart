@@ -57,7 +57,7 @@ void main() {
     await waitFor(t, find.text('Continue with Google'));
 
     await tapText(t, 'Continue with Google');
-    await waitFor(t, find.text('Meals'));
+    await waitFor(t, find.text('Today'));
     expect(todayEatenText(), findsWidgets);
   });
 
@@ -84,14 +84,14 @@ void main() {
     expect(find.text('Sign out'), findsOneWidget);
 
     await goTab(t, 'Today');
-    await waitFor(t, find.text('Meals'));
+    await waitFor(t, find.text('Today'));
   });
 
   testWidgets('delete account removes the Firestore user data and returns to sign-in', (t) async {
     final uid = await seedSignedInUser();
     await seedUserData(uid);
     await pumpApp(t);
-    await waitFor(t, find.text('Meals'));
+    await waitFor(t, find.text('Today'));
     expect(await adminDocExists('users/$uid'), isTrue);
 
     await goTab(t, 'Settings');
