@@ -206,8 +206,8 @@ Future<void> pumpSignedIn(WidgetTester t, {bool aiConsent = true}) async {
   await waitFor(t, find.text('Today'));
 }
 
-/// The Today hero's visible text is "Eaten" or "N eaten · target M"; "kilocalories" is only its semantics label.
-Finder todayEatenText() => find.byWidgetPredicate((w) => w is Text && (w.data ?? '').toLowerCase().contains('eaten'));
+/// The Today hero's visible caption is "kcal left of N", "kcal over" or (no target) "kcal eaten".
+Finder todayEatenText() => find.byWidgetPredicate((w) => w is Text && RegExp(r'^kcal (left of|over|eaten)').hasMatch(w.data ?? ''));
 
 /// Polls the UI until [finder] matches. Emulator round trips happen between frames, so pumpAndSettle is not used.
 Future<void> waitFor(WidgetTester t, Finder finder, {String? what, Duration timeout = const Duration(seconds: 20)}) async {
@@ -249,7 +249,8 @@ Future<void> tapContaining(WidgetTester t, String text) async {
 }
 
 Future<void> goTab(WidgetTester t, String label) async {
-  await t.tap(find.descendant(of: find.byType(BottomAppBar), matching: find.text(label)));
+  // Floating nav: idle tabs are icon-only, so they are found by tooltip. 'Settings' is the "You" tab.
+  await t.tap(find.byTooltip(label == 'Settings' ? 'You' : label));
   await idle(t, const Duration(milliseconds: 400));
 }
 
