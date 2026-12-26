@@ -11,8 +11,11 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final ok = await confirmDeleteAccount(context, appName: 'PlateWise', what: 'profile, food log, weights and favourites');
     if (!ok) return;
-    await ref.read(repoProvider).deleteAccount(ref.read(uidProvider)!);
+    // Read everything first: deleting the profile swaps the screen, which unmounts this widget.
+    final repo = ref.read(repoProvider);
+    final uid = ref.read(uidProvider)!;
     final auth = ref.read(authActionsProvider);
+    await repo.deleteAccount(uid);
     await auth.deleteUser();
     await auth.signOut();
   }

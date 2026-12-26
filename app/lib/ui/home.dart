@@ -6,7 +6,7 @@ import 'progress/progress_screen.dart';
 import 'settings/settings_screen.dart';
 import 'today/today_screen.dart';
 
-/// Today · Progress · [camera FAB] · Settings. Log is a full-screen route opened by the FAB.
+/// Floating capsule nav: Today, Log, Progress, You. Log is a full-screen route (it has its own close).
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -17,11 +17,11 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   var _tab = 0;
 
-  void _openLog() => Navigator.of(context).push(PageRouteBuilder<void>(
+  void _openLog([String? meal]) => Navigator.of(context).push(PageRouteBuilder<void>(
         fullscreenDialog: true,
         transitionDuration: const Duration(milliseconds: 220),
         reverseTransitionDuration: const Duration(milliseconds: 220),
-        pageBuilder: (_, _, _) => const LogScreen(),
+        pageBuilder: (_, _, _) => LogScreen(meal: meal),
         transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
       ));
 
@@ -29,43 +29,58 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     return Scaffold(
-      body: switch (_tab) {
-        0 => const TodayScreen(),
-        1 => const ProgressScreen(),
-        _ => const SettingsScreen(),
-      },
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: SizedBox.square(
-        dimension: 64,
-        child: FloatingActionButton(
-          tooltip: 'Add food',
-          shape: const CircleBorder(),
-          backgroundColor: s.primary,
-          foregroundColor: s.onPrimary,
-          elevation: 6,
-          onPressed: _openLog,
-          child: const Icon(Icons.photo_camera, size: 28),
+      extendBody: true,
+      body: Stack(children: [
+        Positioned.fill(
+          child: switch (_tab) {
+            0 => TodayScreen(onAdd: _openLog),
+            1 => const ProgressScreen(),
+            _ => const SettingsScreen(),
+          },
         ),
-      ),
-      bottomNavigationBar: BottomAppBar(
-        shape: const CircularNotchedRectangle(),
-        notchMargin: PwSpace.sm,
-        padding: EdgeInsets.zero,
-        height: 72,
-        child: Row(children: [
-          _Dest(icon: Icons.today_outlined, selectedIcon: Icons.today, label: 'Today', selected: _tab == 0, onTap: () => setState(() => _tab = 0)),
-          _Dest(icon: Icons.show_chart, selectedIcon: Icons.show_chart, label: 'Progress', selected: _tab == 1, onTap: () => setState(() => _tab = 1)),
-          const SizedBox(width: 72),
-          _Dest(icon: Icons.settings_outlined, selectedIcon: Icons.settings, label: 'Settings', selected: _tab == 2, onTap: () => setState(() => _tab = 2)),
-        ]),
-      ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: IgnorePointer(
+            child: Container(
+              height: 120,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [s.surface.withValues(alpha: 0), s.surface]),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 16,
+          right: 16,
+          bottom: 18 + MediaQuery.paddingOf(context).bottom,
+          child: Container(
+            height: 64,
+            padding: const EdgeInsets.all(PwSpace.sm),
+            decoration: BoxDecoration(
+              color: s.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: s.outlineVariant),
+              boxShadow: const [BoxShadow(color: Color(0x26143028), blurRadius: 24, offset: Offset(0, 8))],
+            ),
+            child: Row(children: [
+              _Dest(icon: Icons.donut_large_outlined, label: 'Today', selected: _tab == 0, onTap: () => setState(() => _tab = 0)),
+              _Dest(tooltip: 'Add food', icon: Icons.photo_camera_outlined, label: 'Log', selected: false, onTap: _openLog),
+              _Dest(icon: Icons.show_chart, label: 'Progress', selected: _tab == 1, onTap: () => setState(() => _tab = 1)),
+              _Dest(icon: Icons.person_outline, label: 'You', selected: _tab == 2, onTap: () => setState(() => _tab = 2)),
+            ]),
+          ),
+        ),
+      ]),
     );
   }
 }
 
 class _Dest extends StatelessWidget {
-  const _Dest({required this.icon, required this.selectedIcon, required this.label, required this.selected, required this.onTap});
-  final IconData icon, selectedIcon;
+  const _Dest({this.tooltip, required this.icon, required this.label, required this.selected, required this.onTap});
+  final String? tooltip;
+  final IconData icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -73,24 +88,37 @@ class _Dest extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
-    final color = selected ? s.primary : s.onSurfaceVariant;
+    final color = selected ? s.onPrimary : s.onSurfaceVariant;
+    final showLabel = selected && MediaQuery.textScalerOf(context).scale(16) < 24; // idle tabs: icon only (a 16 sp label for all four does not fit 390 dp)
     return Expanded(
+      flex: selected ? 3 : 2,
       child: Semantics(
         button: true,
         selected: selected,
         label: label,
         child: ExcludeSemantics(
-          child: InkWell(
-            onTap: onTap,
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: PwSpace.lg, vertical: PwSpace.xs),
-                decoration: BoxDecoration(
-                    color: selected ? s.primaryContainer : Colors.transparent, borderRadius: BorderRadius.circular(999)),
-                child: Icon(selected ? selectedIcon : icon, color: selected ? s.onPrimaryContainer : color),
+          child: Tooltip(
+            message: tooltip ?? label,
+            child: Material(
+              color: selected ? s.primary : Colors.transparent,
+              shape: const StadiumBorder(),
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                onTap: onTap,
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(icon, color: color, size: 24),
+                      if (showLabel) ...[
+                        const SizedBox(width: 6),
+                        Text(label, maxLines: 1, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color, fontWeight: selected ? FontWeight.w600 : FontWeight.w500)),
+                      ],
+                    ]),
+                  ),
+                ),
               ),
-              Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color)),
-            ]),
+            ),
           ),
         ),
       ),

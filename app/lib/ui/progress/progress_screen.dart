@@ -94,8 +94,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: ListView(padding: const EdgeInsets.fromLTRB(PwSpace.gutter, PwSpace.lg, PwSpace.gutter, PwSpace.xl), children: [
-          Text('Progress', style: text.headlineMedium),
+        child: ListView(scrollCacheExtent: const ScrollCacheExtent.pixels(2000), padding: const EdgeInsets.fromLTRB(PwSpace.gutter, PwSpace.lg, PwSpace.gutter, PwSpace.xl), children: [
+          Semantics(header: true, child: Text('Progress', style: pwDisplayStyle(context, 34))),
           const SizedBox(height: PwSpace.md),
           Wrap(spacing: PwSpace.sm, children: [
             for (final (label, days) in const [('2W', 14), ('1M', 30), ('3M', 90)])
@@ -115,32 +115,38 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               ]),
             )
           else
-            PwCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(fmtKg(current), style: text.displayMedium?.copyWith(fontFeatures: _tabular)),
-                if (profile != null && toGo != null)
-                  Text('Goal ${fmtKg(profile.goalWeightG)} · ${(toGo / 1000).toStringAsFixed(1)} to go',
-                      style: text.bodyMedium?.copyWith(color: s.onSurfaceVariant, fontFeatures: _tabular)),
-                if (weekDelta != null) ...[
-                  const SizedBox(height: PwSpace.sm),
-                  _DeltaChip(deltaG: weekDelta),
-                ],
-                if (shown.length > 1) ...[
-                  const SizedBox(height: PwSpace.lg),
-                  _WeightChart(points: shown, goalKg: profile == null ? null : profile.goalWeightG / 1000),
-                ],
-                const SizedBox(height: PwSpace.md),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton.tonal(onPressed: () => _openLogSheet(today, current), child: const Text('Log weight')),
-                ),
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Today', style: text.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
+              Wrap(spacing: PwSpace.lg, runSpacing: PwSpace.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Text.rich(TextSpan(text: fmtKg(current).replaceAll(RegExp(r'\s*kg$'), ''), children: [
+                  TextSpan(text: ' kg', style: pwDisplayStyle(context, 28)),
+                ]), style: pwDisplayStyle(context, 72, height: 1)),
+                PwCapsule(label: 'Log weight', height: 48, onPressed: () => _openLogSheet(today, current)),
               ]),
-            ),
+              if (profile != null && toGo != null)
+                Text(
+                    'Goal ${fmtKg(profile.goalWeightG)}, ${(toGo / 1000).toStringAsFixed(1)} to go.${weekDelta == null ? '' : ' ${weekDelta < 0 ? 'Down' : 'Up'} ${(weekDelta.abs() / 1000).toStringAsFixed(1)} kg this week.'}',
+                    style: text.bodyMedium?.copyWith(color: s.onSurfaceVariant, fontFeatures: _tabular)),
+              if (shown.length > 1) ...[
+                const SizedBox(height: PwSpace.lg),
+                SizedBox(
+                  height: 180,
+                  child: LayoutBuilder(
+                    builder: (context, c) => OverflowBox(
+                      minWidth: c.maxWidth + 2 * PwSpace.gutter,
+                      maxWidth: c.maxWidth + 2 * PwSpace.gutter,
+                      child: _WeightChart(points: shown, goalKg: profile == null ? null : profile.goalWeightG / 1000),
+                    ),
+                  ),
+                ),
+              ],
+            ]),
           const SizedBox(height: PwSpace.lg),
           if (minor)
             const _InfoBanner("You're under 18, so PlateWise doesn't project goal dates. Talk to a doctor before changing how you eat."),
           if (scale != null && log != null)
             PwCard(
+              wash: true,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 _GoalRow(icon: Icons.monitor_weight_outlined, text: _scaleText(scale)),
                 const SizedBox(height: PwSpace.md),
@@ -207,30 +213,6 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   }
 }
 
-class _DeltaChip extends StatelessWidget {
-  const _DeltaChip({required this.deltaG});
-  final int deltaG;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = Theme.of(context).colorScheme;
-    final kg = (deltaG / 1000).abs().toStringAsFixed(1);
-    final sign = deltaG < 0 ? '−' : '+';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: PwSpace.md, vertical: PwSpace.xs),
-      decoration: BoxDecoration(color: s.primaryContainer, borderRadius: BorderRadius.circular(999)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(deltaG < 0 ? Icons.arrow_downward : Icons.arrow_upward, size: 16, color: s.onPrimaryContainer),
-        const SizedBox(width: PwSpace.xs),
-        Flexible(
-          child: Text('$sign$kg this week',
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: s.onPrimaryContainer, fontFeatures: _tabular)),
-        ),
-      ]),
-    );
-  }
-}
-
 class _GoalRow extends StatelessWidget {
   const _GoalRow({required this.icon, required this.text});
   final IconData icon;
@@ -290,11 +272,7 @@ class _WeightChart extends StatelessWidget {
             minY: lo - pad,
             maxY: hi + pad,
             borderData: FlBorderData(show: false),
-            gridData: FlGridData(
-              drawVerticalLine: false,
-              horizontalInterval: (hi - lo + 2 * pad) / 2,
-              getDrawingHorizontalLine: (_) => FlLine(color: s.outlineVariant, strokeWidth: 1),
-            ),
+            gridData: const FlGridData(show: false),
             titlesData: FlTitlesData(
               topTitles: const AxisTitles(),
               rightTitles: const AxisTitles(),
@@ -302,10 +280,8 @@ class _WeightChart extends StatelessWidget {
               leftTitles: AxisTitles(
                 sideTitles: SideTitles(
                   showTitles: true,
-                  reservedSize: 40,
-                  getTitlesWidget: (v, meta) => (v == meta.min || v == meta.max)
-                      ? const SizedBox.shrink()
-                      : Text(v.toStringAsFixed(0), style: label),
+                  reservedSize: 0,
+                  getTitlesWidget: (v, meta) => const SizedBox.shrink(),
                 ),
               ),
             ),
@@ -328,7 +304,7 @@ class _WeightChart extends StatelessWidget {
                       color: s.outline,
                       strokeWidth: 1.5,
                       dashArray: [6, 4],
-                      label: HorizontalLineLabel(show: true, alignment: Alignment.topRight, labelResolver: (_) => 'Goal', style: label),
+                      label: HorizontalLineLabel(show: true, alignment: Alignment.topRight, labelResolver: (_) => 'Goal ${goalKg!.toStringAsFixed(0)} kg', style: label),
                     ),
                   ]),
             lineBarsData: [
@@ -336,7 +312,7 @@ class _WeightChart extends StatelessWidget {
                 spots: [for (var i = 0; i < points.length; i++) FlSpot(i.toDouble(), points[i].$2 / 1000)],
                 isCurved: true,
                 color: s.primary,
-                barWidth: 2.5,
+                barWidth: 3,
                 dotData: FlDotData(
                   show: true,
                   checkToShowDot: (spot, _) => spot.x == lastIdx,
@@ -348,7 +324,7 @@ class _WeightChart extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [s.primary.withValues(alpha: 0.18), s.primary.withValues(alpha: 0)],
+                    colors: [s.primary.withValues(alpha: 0.22), s.primary.withValues(alpha: 0)],
                   ),
                 ),
               ),

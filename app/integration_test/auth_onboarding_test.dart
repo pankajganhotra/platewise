@@ -60,7 +60,7 @@ void main() {
 
     await waitFor(t, find.text('Daily target'));
     await tapText(t, 'Start tracking');
-    await waitFor(t, find.text('Meals'));
+    await waitFor(t, find.text('Today'));
     expect(todayEatenText(), findsWidgets);
   });
 

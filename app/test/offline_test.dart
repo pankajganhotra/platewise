@@ -40,7 +40,7 @@ void main() {
     ]) {
       final db = FakeFirebaseFirestore();
       await db.doc('users/u1').set({'aiConsentAt': 1});
-      await t.pumpWidget(ProviderScope(overrides: overrides(db, FakeReader(error: err)), child: const MaterialApp(home: LogScreen())));
+      await t.pumpWidget(ProviderScope(overrides: overrides(db, FakeReader(error: err)), child: MaterialApp(key: UniqueKey(), home: const LogScreen())));
       await t.tap(find.text('Take photo'));
       await settleReal(t);
       expect(find.textContaining(msg), findsOneWidget, reason: '$err');

@@ -27,6 +27,8 @@ void main() {
         'onPrimaryContainer/primaryContainer': (s.onPrimaryContainer, s.primaryContainer),
         'onSecondaryContainer/secondaryContainer': (s.onSecondaryContainer, s.secondaryContainer),
         'secondary/card': (s.secondary, s.surfaceContainerLow),
+        'onSurface/wash': (s.onSurface, s.primaryContainer),
+        'primary/surface': (s.primary, s.surface),
       };
       pairs.forEach((name, p) => expect(ratio(p.$1, p.$2), greaterThanOrEqualTo(4.5), reason: name));
     });

@@ -36,7 +36,7 @@ void main() {
     await waitGone(t, find.text('Take photo'));
 
     await goTab(t, 'Today');
-    await waitFor(t, find.text('Meals'));
+    await waitFor(t, find.text('Today'));
     await waitFor(t, find.textContaining('Roti'));
   });
 
@@ -88,7 +88,7 @@ void main() {
     await t.tap(find.byTooltip('Close'));
     await waitGone(t, find.text('Take photo'));
     await goTab(t, 'Today');
-    await waitFor(t, find.text('Nothing logged yet today. Open Log to add a meal.'));
+    await waitFor(t, find.text('Nothing logged yet today. Add a meal to fill your plate.'));
   });
 
   testWidgets('bottom bar moves between Today, Progress and Settings', (t) async {
@@ -99,7 +99,7 @@ void main() {
     await goTab(t, 'Settings');
     await waitFor(t, find.widgetWithText(AppBar, 'Settings'));
     await goTab(t, 'Today');
-    await waitFor(t, find.text('Meals'));
+    await waitFor(t, find.text('Today'));
     expect(todayEatenText(), findsWidgets);
   });
 }
