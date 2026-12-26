@@ -648,10 +648,14 @@ class _ManualSheetState extends State<_ManualSheet> {
   final _name = TextEditingController();
   final _kcal = TextEditingController();
   final _protein = TextEditingController();
-  String? _error;
+  String? _nameError, _kcalError, _proteinError;
+  final _nameFocus = FocusNode(), _kcalFocus = FocusNode(), _proteinFocus = FocusNode();
 
   @override
   void dispose() {
+    _nameFocus.dispose();
+    _kcalFocus.dispose();
+    _proteinFocus.dispose();
     _name.dispose();
     _kcal.dispose();
     _protein.dispose();
@@ -661,9 +665,20 @@ class _ManualSheetState extends State<_ManualSheet> {
   void _submit() {
     final name = _name.text.trim();
     final kcal = int.tryParse(_kcal.text.trim()) ?? 0;
-    final protein = int.tryParse(_protein.text.trim()) ?? 0;
-    if (name.isEmpty || kcal <= 0 || kcal > 5000) {
-      setState(() => _error = 'Enter a name and calories.');
+    final proteinText = _protein.text.trim();
+    final protein = int.tryParse(proteinText) ?? 0;
+    final nameE = name.isEmpty ? 'Enter what you ate, like Dal and rice' : null;
+    final kcalE = _kcal.text.trim().isEmpty
+        ? 'Enter the calories, like 250'
+        : (kcal <= 0 || kcal > 5000 ? 'Calories must be between 1 and 5000' : null);
+    final proteinE = proteinText.isNotEmpty && int.tryParse(proteinText) == null ? 'Enter whole grams, like 12' : null;
+    if (nameE != null || kcalE != null || proteinE != null) {
+      setState(() {
+        _nameError = nameE;
+        _kcalError = kcalE;
+        _proteinError = proteinE;
+      });
+      (nameE != null ? _nameFocus : kcalE != null ? _kcalFocus : _proteinFocus).requestFocus();
       return;
     }
     Navigator.pop(context, FoodItem(name: name, portionText: '', grams: 0, kcal: kcal, proteinG: protein, carbsG: 0, fatG: 0));
@@ -676,24 +691,28 @@ class _ManualSheetState extends State<_ManualSheet> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('Add by hand', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: PwSpace.md),
-            TextField(key: const Key('manualName'), controller: _name, decoration: const InputDecoration(labelText: 'Food')),
+            TextField(
+                key: const Key('manualName'),
+                controller: _name,
+                focusNode: _nameFocus,
+                onChanged: (_) => setState(() => _nameError = null),
+                decoration: InputDecoration(labelText: 'Food', errorText: _nameError)),
             const SizedBox(height: PwSpace.sm),
             TextField(
                 key: const Key('manualKcal'),
                 controller: _kcal,
-                decoration: const InputDecoration(labelText: 'kcal'),
+                focusNode: _kcalFocus,
+                onChanged: (_) => setState(() => _kcalError = null),
+                decoration: InputDecoration(labelText: 'kcal', errorText: _kcalError),
                 keyboardType: TextInputType.number),
             const SizedBox(height: PwSpace.sm),
             TextField(
                 key: const Key('manualProtein'),
                 controller: _protein,
-                decoration: const InputDecoration(labelText: 'Protein (g), optional', errorText: null),
+                focusNode: _proteinFocus,
+                onChanged: (_) => setState(() => _proteinError = null),
+                decoration: InputDecoration(labelText: 'Protein (g), optional', errorText: _proteinError),
                 keyboardType: TextInputType.number),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: PwSpace.sm),
-                child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-              ),
             const SizedBox(height: PwSpace.lg),
             FilledButton(onPressed: _submit, child: const Text('Add')),
           ]),

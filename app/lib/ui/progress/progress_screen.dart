@@ -442,6 +442,12 @@ class _LogWeightSheetState extends State<_LogWeightSheet> {
     setState(() => _lb = lb);
   }
 
+  bool _showError = false;
+
+  String? get _mistake => _grams != null
+      ? null
+      : (_c.text.trim().isEmpty ? 'Enter your weight, like 72.5' : 'Enter a weight between 20 and 400 kg (45 to 880 lb)');
+
   int? get _grams {
     final v = double.tryParse(_c.text.trim());
     if (v == null) return null;
@@ -469,14 +475,21 @@ class _LogWeightSheetState extends State<_LogWeightSheet> {
           autofocus: true,
           textAlign: TextAlign.center,
           style: text.displayMedium?.copyWith(fontFeatures: _tabular),
-          decoration: InputDecoration(suffixText: _lb ? 'lb' : 'kg'),
+          decoration: InputDecoration(suffixText: _lb ? 'lb' : 'kg', errorText: _showError ? _mistake : null),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: PwSpace.lg),
         SizedBox(
           width: double.infinity,
-          child: FilledButton(onPressed: _grams == null ? null : () => Navigator.pop(context, _grams), child: const Text('Save')),
+          child: FilledButton(onPressed: () {
+              if (_grams == null) {
+                setState(() => _showError = true);
+                return;
+              }
+              Navigator.pop(context, _grams);
+            },
+            child: const Text('Save')),
         ),
       ]),
     );
